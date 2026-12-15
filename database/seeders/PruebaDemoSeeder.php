@@ -33,12 +33,12 @@ class PruebaDemoSeeder extends Seeder
             ['name' => 'Electrónica', 'icon' => '📱', 'is_active' => true]
         );
         $zoneCentro = Zone::firstOrCreate(
-            ['slug' => 'centro-encarnacion'],
-            ['name' => 'Centro Encarnación', 'is_active' => true]
+            ['name' => 'Centro Encarnación'],
+            ['city' => 'Encarnación', 'is_active' => true]
         );
         $zoneCircuito = Zone::firstOrCreate(
-            ['slug' => 'circuito-comercial'],
-            ['name' => 'Circuito Comercial', 'is_active' => true]
+            ['name' => 'Circuito Comercial'],
+            ['city' => 'Encarnación', 'is_active' => true]
         );
         $plan = Plan::orderByDesc('price')->first() ?? Plan::first();
 
