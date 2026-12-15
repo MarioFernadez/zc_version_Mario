@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ZonaCompras</string>
+    <string name="title_activity_main">ZonaCompras</string>
+    <string name="package_name">com.soteweb.zonacompras</string>
+    <string name="custom_url_scheme">com.soteweb.zonacompras</string>
+</resources>

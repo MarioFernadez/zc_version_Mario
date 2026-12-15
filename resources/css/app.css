@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+[x-cloak] {
+    display: none;
+}
+
+/* ==========================================================================
+   Android 16 (API 36) Edge-to-Edge & Safe Area Insets Support (Capacitor)
+   Aplicado únicamente sobre body (no html+body) para evitar doble padding.
+   ========================================================================== */
+:root {
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+}
+
+body {
+    box-sizing: border-box;
+    padding-top: var(--safe-top);
+    padding-bottom: var(--safe-bottom);
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
+    overscroll-behavior-y: contain;
+}
+
+/* Clases utilitarias para barras fijas superiores o inferiores */
+.safe-area-top {
+    padding-top: var(--safe-top);
+}
+
+.safe-area-bottom {
+    padding-bottom: var(--safe-bottom);
+}
+
+.safe-area-x {
+    padding-left: var(--safe-left);
+    padding-right: var(--safe-right);
+}
