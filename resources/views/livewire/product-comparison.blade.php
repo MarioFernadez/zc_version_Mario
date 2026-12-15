@@ -70,12 +70,42 @@
             {{-- Right: Price Comparison & Specs --}}
             <div class="lg:col-span-7 space-y-8">
                 <div>
-                    <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-primary block mb-2">
-                        {{ $product->masterProduct ? $product->masterProduct->category : ($product->category ?: 'General') }}
-                    </span>
-                    <h1 class="font-display text-3xl md:text-4xl font-bold text-on-surface tracking-tight leading-tight capitalize">
-                        {{ $product->masterProduct ? $product->masterProduct->name : $product->name }}
-                    </h1>
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-primary block mb-2">
+                                {{ $product->masterProduct ? $product->masterProduct->category : ($product->category ?: 'General') }}
+                            </span>
+                            <h1 class="font-display text-3xl md:text-4xl font-bold text-on-surface tracking-tight leading-tight capitalize">
+                                {{ $product->masterProduct ? $product->masterProduct->name : $product->name }}
+                            </h1>
+                        </div>
+                        {{-- Botón Compartir Oferta (nativo en Android/iOS + fallback portapapeles) --}}
+                        <button type="button"
+                                onclick="window.zcShare({ title: @js($product->name . ' en ZonaCompras'), text: @js('Mira este precio en ZonaCompras: Gs. ' . number_format($offers[0]['price'] ?? 0, 0, ',', '.')), url: window.location.href })"
+                                class="inline-flex items-center gap-2 px-4 py-2.5 bg-surface border border-outline-variant hover:border-on-surface text-on-surface font-label text-xs font-semibold uppercase tracking-wider transition-colors shrink-0">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                            </svg>
+                            <span>Compartir</span>
+                        </button>
+                    </div>
+
+                    @php
+                        $minOfferPrice = (int) round((float) ($offers[0]['price'] ?? 0));
+                        $maxOfferPrice = (int) round((float) (collect($offers)->max('price') ?? 0));
+                        $savingsPyg = max(0, $maxOfferPrice - $minOfferPrice);
+                    @endphp
+
+                    @if(count($offers) > 1 && $savingsPyg > 0)
+                        <div class="mt-4 px-4 py-3 bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+                            <span class="font-body text-xs sm:text-sm font-semibold text-emerald-900">
+                                ¡Ahorrás hasta <strong class="font-mono tabular-nums">Gs. {{ number_format($savingsPyg, 0, ',', '.') }}</strong> eligiendo el mejor precio!
+                            </span>
+                            <span class="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 bg-emerald-600 text-white shrink-0">
+                                Ahorro
+                            </span>
+                        </div>
+                    @endif
 
                     {{-- KPI Strip --}}
                     <div class="grid grid-cols-2 border border-outline-variant mt-6 bg-surface-container-low">
@@ -114,7 +144,9 @@
                                 </div>
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <h4 class="font-title text-base font-semibold text-on-surface truncate">{{ $offer['store_name'] }}</h4>
+                                        <a href="{{ route('stores.public', $offer['store_slug']) }}" class="font-title text-base font-semibold text-on-surface hover:text-primary transition-colors truncate">
+                                            {{ $offer['store_name'] }}
+                                        </a>
                                         @if($loop->first)
                                             <span class="px-2 py-0.5 bg-primary text-on-primary font-mono text-[10px] font-bold uppercase tracking-wider">Mejor Precio</span>
                                         @endif
@@ -130,12 +162,20 @@
                                     <span class="font-mono text-[10px] uppercase tracking-wider text-outline block">Precio</span>
                                     <span class="font-mono text-xl font-bold text-on-surface tabular-nums">Gs. {{ number_format($offer['price'], 0, ',', '.') }}</span>
                                 </div>
-                                <a href="https://wa.me/{{ $offer['whatsapp'] }}?text={{ urlencode('¡Hola! Vi su oferta de ' . $product->name . ' en ZonaCompras.') }}"
-                                   target="_blank"
-                                   class="inline-flex items-center gap-2 px-4 py-2.5 bg-secondary hover:bg-on-secondary-container text-on-secondary rounded-none font-label text-xs font-semibold uppercase tracking-wider transition-colors">
-                                    <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.246 2.248 3.484 5.232 3.481 8.412-.003 6.557-5.338 11.892-11.893 11.892-1.997-.001-3.951-.5-5.688-1.448l-6.306 1.656zm6.29-4.143c1.589.943 3.197 1.441 4.747 1.441 5.383 0 9.765-4.382 9.767-9.764.001-2.607-1.011-5.059-2.846-6.895s-4.288-2.848-6.891-2.848c-5.385 0-9.767 4.382-9.767 9.764-.001 1.836.486 3.515 1.407 5.034l-.949 3.468 3.579-.94z" /></svg>
-                                    <span>WhatsApp</span>
-                                </a>
+                                @if(!empty($offer['whatsapp']))
+                                    <a href="https://wa.me/{{ $offer['whatsapp'] }}?text={{ urlencode('¡Hola! Vi su oferta de ' . $product->name . ' en ZonaCompras.') }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="inline-flex items-center gap-2 px-4 py-2.5 bg-secondary hover:bg-on-secondary-container text-on-secondary rounded-none font-label text-xs font-semibold uppercase tracking-wider transition-colors">
+                                        <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.246 2.248 3.484 5.232 3.481 8.412-.003 6.557-5.338 11.892-11.893 11.892-1.997-.001-3.951-.5-5.688-1.448l-6.306 1.656zm6.29-4.143c1.589.943 3.197 1.441 4.747 1.441 5.383 0 9.765-4.382 9.767-9.764.001-2.607-1.011-5.059-2.846-6.895s-4.288-2.848-6.891-2.848c-5.385 0-9.767 4.382-9.767 9.764-.001 1.836.486 3.515 1.407 5.034l-.949 3.468 3.579-.94z" /></svg>
+                                        <span>WhatsApp</span>
+                                    </a>
+                                @else
+                                    <a href="{{ route('stores.public', $offer['store_slug']) }}"
+                                       class="inline-flex items-center px-4 py-2.5 bg-on-surface hover:bg-primary text-surface rounded-none font-label text-xs font-semibold uppercase tracking-wider transition-colors">
+                                        Ver tienda →
+                                    </a>
+                                @endif
                             </div>
                         </div>
                         @endforeach

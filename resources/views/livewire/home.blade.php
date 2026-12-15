@@ -8,10 +8,19 @@
     <section class="w-full relative group border-b border-outline-variant"
              x-data="{
                 activeSlide: 0,
+                touchStartX: 0,
                 slides: {{ $slides->map(fn($s) => ['id' => $s->id, 'image' => $s->image_url, 'title' => $s->title, 'desc' => $s->description, 'link' => $s->link])->toJson() }},
                 next() { this.activeSlide = (this.activeSlide + 1) % this.slides.length },
-                prev() { this.activeSlide = (this.activeSlide - 1 + this.slides.length) % this.slides.length }
+                prev() { this.activeSlide = (this.activeSlide - 1 + this.slides.length) % this.slides.length },
+                handleTouchStart(e) { this.touchStartX = e.changedTouches[0].screenX; },
+                handleTouchEnd(e) {
+                    const delta = e.changedTouches[0].screenX - this.touchStartX;
+                    if (delta < -40) this.next();
+                    if (delta > 40) this.prev();
+                }
              }"
+             @touchstart.passive="handleTouchStart($event)"
+             @touchend.passive="handleTouchEnd($event)"
              x-init="setInterval(() => next(), 8000)">
 
         <div class="relative w-full h-[380px] md:h-[420px] lg:h-[460px] overflow-hidden bg-inverse-surface">
@@ -45,11 +54,11 @@
                 </div>
             </template>
 
-            {{-- Square Editorial Arrows --}}
-            <button @click="prev()" aria-label="Anterior" class="absolute left-4 sm:left-8 top-1/2 -translate-y-1/2 bg-inverse-surface/60 hover:bg-primary w-10 h-10 rounded-none border border-white/20 flex items-center justify-center text-white transition-colors opacity-0 group-hover:opacity-100 z-20">
+            {{-- Square Editorial Arrows (visibles en móvil y en hover en escritorio) --}}
+            <button @click="prev()" aria-label="Anterior" class="absolute left-3 sm:left-8 top-1/2 -translate-y-1/2 bg-inverse-surface/65 hover:bg-primary w-10 h-10 rounded-none border border-white/20 flex items-center justify-center text-white transition-all opacity-80 sm:opacity-0 sm:group-hover:opacity-100 z-20">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
             </button>
-            <button @click="next()" aria-label="Siguiente" class="absolute right-4 sm:right-8 top-1/2 -translate-y-1/2 bg-inverse-surface/60 hover:bg-primary w-10 h-10 rounded-none border border-white/20 flex items-center justify-center text-white transition-colors opacity-0 group-hover:opacity-100 z-20">
+            <button @click="next()" aria-label="Siguiente" class="absolute right-3 sm:right-8 top-1/2 -translate-y-1/2 bg-inverse-surface/65 hover:bg-primary w-10 h-10 rounded-none border border-white/20 flex items-center justify-center text-white transition-all opacity-80 sm:opacity-0 sm:group-hover:opacity-100 z-20">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
             </button>
 
@@ -126,7 +135,7 @@
                     <div>
                         <a href="{{ route('product.compare', $product['slug']) }}" class="relative bg-surface-container-low border-b border-outline-variant aspect-[4/3] overflow-hidden p-4 flex items-center justify-center">
                             @if($product['image_url'])
-                                <img src="{{ $product['image_url'] }}" alt="{{ $product['name'] }}" class="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105">
+                                <img src="{{ $product['image_url'] }}" alt="{{ $product['name'] }}" loading="lazy" decoding="async" class="w-full h-full object-contain transition-transform duration-500 group-hover:scale-105">
                             @else
                                 <svg class="w-12 h-12 text-outline-variant" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 16H6c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h12c.55 0 1 .45 1 1v12c0 .55-.45 1-1 1zm-4.5-9L11 14l-2.5-3L5 17h14l-4.5-7z"/></svg>
                             @endif
@@ -301,7 +310,7 @@
             <div class="flex flex-col lg:flex-row gap-8 items-start">
                 {{-- Left Column: Novedades --}}
                 <div class="flex-1 w-full">
-                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-outline-variant pb-4 mb-8">
+                    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-outline-variant pb-4 mb-6">
                         <div class="flex flex-col gap-1">
                             <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">CATÁLOGO RECIENTE</span>
                             <h2 class="font-headline text-2xl md:text-3xl font-bold text-on-surface tracking-tight">{{ $selectedCategory ?: 'Novedades' }}</h2>
@@ -312,8 +321,26 @@
                         </a>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch">
-                        @foreach($latestProducts as $product)
+                    {{-- Chips Horizontales Rápidos de Categorías (1 toque en móvil y escritorio) --}}
+                    @if(count($categories) > 0)
+                        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4 mb-6">
+                            <button type="button"
+                                    wire:click="$set('selectedCategory', null)"
+                                    class="shrink-0 px-3.5 py-2 border font-mono text-[11px] font-bold uppercase tracking-wider transition-colors {{ is_null($selectedCategory) ? 'bg-on-surface text-surface border-on-surface' : 'bg-surface text-on-surface border-outline-variant hover:border-on-surface' }}">
+                                Todos
+                            </button>
+                            @foreach($categories as $cat)
+                                <button type="button"
+                                        wire:click="selectCategory('{{ addslashes($cat) }}')"
+                                        class="shrink-0 px-3.5 py-2 border font-mono text-[11px] font-bold uppercase tracking-wider transition-colors {{ $selectedCategory === $cat ? 'bg-primary text-on-primary border-primary' : 'bg-surface text-on-surface border-outline-variant hover:border-on-surface' }}">
+                                    {{ $cat }}
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    <div wire:loading.class="opacity-50 pointer-events-none" wire:target="selectCategory,selectedCategory" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 items-stretch transition-opacity">
+                        @forelse($latestProducts as $product)
                         <article wire:click="openProduct({{ $product->id }})"
                                  class="h-full bg-surface border border-outline-variant rounded-none flex flex-col justify-between transition-colors hover:border-on-surface group cursor-pointer">
                             <div>
@@ -321,7 +348,7 @@
                                 <div class="relative bg-surface-container-low border-b border-outline-variant aspect-[4/3] overflow-hidden p-4 flex items-center justify-center">
                                     @php $imageUrl = $product->getImageUrl(); @endphp
                                     @if($imageUrl)
-                                        <img src="{{ $imageUrl }}" alt="{{ $product->name }}" class="w-full h-full object-contain img-zoom-hover">
+                                        <img src="{{ $imageUrl }}" alt="{{ $product->name }}" loading="lazy" decoding="async" class="w-full h-full object-contain img-zoom-hover">
                                     @else
                                         <div class="w-full h-full flex items-center justify-center text-outline-variant">
                                             <svg class="w-14 h-14" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 16H6c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h12c.55 0 1 .45 1 1v12c0 .55-.45 1-1 1zm-4.5-9L11 14l-2.5-3L5 17h14l-4.5-7z"/></svg>
@@ -363,13 +390,13 @@
                                         Gs. {{ number_format($product->price, 0, ',', '.') }}
                                     </p>
 
-                                    {{-- Secondary Currencies --}}
-                                    @if(isset($exchangeRates['USD']) || isset($exchangeRates['ARS']))
+                                    {{-- Secondary Currencies (protegido contra división por cero) --}}
+                                    @if((($exchangeRates['USD'] ?? 0) > 0) || (($exchangeRates['ARS'] ?? 0) > 0))
                                     <div class="flex items-center gap-3 font-mono text-[11px] text-on-surface-variant tabular-nums">
-                                        @if(isset($exchangeRates['USD']))
+                                        @if(($exchangeRates['USD'] ?? 0) > 0)
                                             <span><strong class="text-secondary">U$</strong> {{ number_format($product->price / $exchangeRates['USD'], 0, ',', '.') }}</span>
                                         @endif
-                                        @if(isset($exchangeRates['ARS']))
+                                        @if(($exchangeRates['ARS'] ?? 0) > 0)
                                             <span><strong class="text-outline">P$</strong> {{ number_format($product->price / $exchangeRates['ARS'], 0, ',', '.') }}</span>
                                         @endif
                                     </div>
@@ -390,43 +417,67 @@
                                 @php
                                     $wa = preg_replace('/[^0-9]/', '', $product->store->contact->whatsapp ?? '');
                                 @endphp
-                                <a href="https://wa.me/{{ $wa }}?text={{ urlencode('¡Hola! Vi su producto ' . $product->name . ' en ZonaCompras.') }}"
-                                   target="_blank"
-                                   onclick="event.stopPropagation()"
-                                   aria-label="Consultar por WhatsApp"
-                                   class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-secondary text-on-secondary rounded-none font-label text-xs font-semibold hover:bg-on-secondary-container transition-colors shrink-0">
-                                    <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.246 2.248 3.484 5.232 3.481 8.412-.003 6.557-5.338 11.892-11.893 11.892-1.997-.001-3.951-.5-5.688-1.448l-6.306 1.656zm6.29-4.143c1.589.943 3.197 1.441 4.747 1.441 5.383 0 9.765-4.382 9.767-9.764.001-2.607-1.011-5.059-2.846-6.895s-4.288-2.848-6.891-2.848c-5.385 0-9.767 4.382-9.767 9.764-.001 1.836.486 3.515 1.407 5.034l-.949 3.468 3.579-.94z" /></svg>
-                                    <span>WhatsApp</span>
-                                </a>
+                                @if($wa)
+                                    <a href="https://wa.me/{{ $wa }}?text={{ urlencode('¡Hola! Vi su producto ' . $product->name . ' en ZonaCompras.') }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       onclick="event.stopPropagation()"
+                                       aria-label="Consultar por WhatsApp"
+                                       class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-secondary text-on-secondary rounded-none font-label text-xs font-semibold hover:bg-on-secondary-container transition-colors shrink-0">
+                                        <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.246 2.248 3.484 5.232 3.481 8.412-.003 6.557-5.338 11.892-11.893 11.892-1.997-.001-3.951-.5-5.688-1.448l-6.306 1.656zm6.29-4.143c1.589.943 3.197 1.441 4.747 1.441 5.383 0 9.765-4.382 9.767-9.764.001-2.607-1.011-5.059-2.846-6.895s-4.288-2.848-6.891-2.848c-5.385 0-9.767 4.382-9.767 9.764-.001 1.836.486 3.515 1.407 5.034l-.949 3.468 3.579-.94z" /></svg>
+                                        <span>WhatsApp</span>
+                                    </a>
+                                @else
+                                    <a href="{{ route('stores.public', $product->store->slug) }}"
+                                       onclick="event.stopPropagation()"
+                                       class="inline-flex items-center px-3 py-1.5 bg-on-surface text-surface rounded-none font-label text-xs font-semibold hover:bg-primary transition-colors shrink-0">
+                                        Ver tienda →
+                                    </a>
+                                @endif
                             </footer>
                         </article>
-                        @endforeach
+                        @empty
+                            <div class="col-span-full py-16 px-6 text-center border border-outline-variant bg-surface-container-low">
+                                <p class="font-headline text-lg font-bold text-on-surface">Aún no hay productos en esta categoría</p>
+                                <p class="font-body text-sm text-on-surface-variant mt-1">Explora otras categorías o visita el directorio completo de comercios.</p>
+                                @if($selectedCategory)
+                                    <button type="button" wire:click="$set('selectedCategory', null)" class="mt-4 inline-flex items-center px-5 py-2.5 bg-primary text-on-primary font-label text-xs font-semibold uppercase tracking-wider hover:bg-primary-container transition-colors">
+                                        Ver todas las novedades
+                                    </button>
+                                @endif
+                            </div>
+                        @endforelse
                     </div>
                 </div>
 
-                {{-- Right Column: Vertical Banner (265x600) + 3 Square Commerce Banners (265x265), NOT FIXED --}}
+                {{-- Right Column: Vertical Banner (265px) sin texto superpuesto sobre la imagen --}}
                 <aside class="w-full lg:w-[265px] shrink-0">
                     <div class="space-y-6">
-                        {{-- Main Vertical Banner (265x600) --}}
-                        <div class="relative w-[265px] h-[600px] mx-auto bg-inverse-surface rounded-none overflow-hidden border border-inverse-surface group">
+                        @php
+                            $adContactHref = $contactWhatsapp
+                                ? 'https://wa.me/' . $contactWhatsapp . '?text=' . urlencode('¡Hola! Quiero consultar planes para anunciar mi comercio en ZonaCompras.')
+                                : route('register');
+                            $adIsExternal = (bool) $contactWhatsapp;
+                        @endphp
+                        <div class="w-full max-w-[265px] mx-auto bg-inverse-surface rounded-none overflow-hidden border border-inverse-surface group flex flex-col">
                             @if($sidebarBanner)
-                                <a href="{{ $sidebarBanner->link ?: '#' }}" {{ $sidebarBanner->link && $sidebarBanner->link !== '#' ? 'target="_blank"' : '' }} class="block w-full h-full relative">
-                                    <img src="{{ asset('storage/' . $sidebarBanner->image_path) }}" alt="{{ $sidebarBanner->title ?: 'Ofertas de la Semana' }}" class="w-full h-full object-cover transition duration-700 group-hover:scale-105">
-                                    <div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/95 via-inverse-surface/25 to-transparent flex flex-col justify-end p-6">
-                                        <span class="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-secondary-container mb-2">Publicidad</span>
-                                        <h3 class="font-display text-2xl font-bold text-white leading-tight mb-4">{{ $sidebarBanner->title ?: '¿Quieres anunciar aquí?' }}</h3>
-                                        <span class="w-full inline-flex items-center justify-center px-5 py-2.5 bg-primary text-on-primary rounded-none font-label text-xs font-semibold uppercase tracking-wider group-hover:bg-primary-container transition-colors">
-                                            {{ $sidebarBanner->link && $sidebarBanner->link !== '#' ? 'Ver Más' : 'Anúnciate' }}
+                                <a href="{{ $sidebarBanner->link ?: $adContactHref }}" {{ ($sidebarBanner->link && $sidebarBanner->link !== '#') || $adIsExternal ? 'target="_blank" rel="noopener noreferrer"' : '' }} class="block">
+                                    <img src="{{ asset('storage/' . $sidebarBanner->image_path) }}" alt="{{ $sidebarBanner->title ?: 'Ofertas de la Semana' }}" loading="lazy" decoding="async" class="w-full h-[460px] object-cover transition duration-700 group-hover:scale-105">
+                                    <div class="p-5 bg-inverse-surface border-t border-white/10">
+                                        <span class="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-secondary-container block mb-1">Publicidad</span>
+                                        <h3 class="font-display text-lg font-bold text-white leading-snug mb-3">{{ $sidebarBanner->title ?: '¿Quieres anunciar aquí?' }}</h3>
+                                        <span class="w-full inline-flex items-center justify-center px-4 py-2.5 bg-primary text-on-primary rounded-none font-label text-xs font-semibold uppercase tracking-wider group-hover:bg-primary-container transition-colors">
+                                            {{ $sidebarBanner->link && $sidebarBanner->link !== '#' ? 'Ver Más →' : 'Anúnciate aquí →' }}
                                         </span>
                                     </div>
                                 </a>
                             @else
-                                <img src="{{ asset('side_banner_example.png') }}" alt="Publicidad" class="w-full h-full object-cover transition duration-700 group-hover:scale-105">
-                                <div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/95 via-inverse-surface/25 to-transparent flex flex-col justify-end p-6">
-                                    <span class="font-mono text-[10px] font-bold uppercase tracking-[0.25em] text-secondary-container mb-2">Publicidad</span>
-                                    <h3 class="font-display text-2xl font-bold text-white leading-tight mb-4">¿Quieres anunciar aquí?</h3>
-                                    <a href="#" class="w-full inline-flex items-center justify-center px-5 py-2.5 bg-primary text-on-primary rounded-none font-label text-xs font-semibold uppercase tracking-wider hover:bg-primary-container transition-colors">
-                                        Ver Planes
+                                <img src="{{ asset('side_banner_example.png') }}" alt="Publicidad ZonaCompras" loading="lazy" decoding="async" class="w-full h-[460px] object-cover">
+                                <div class="p-5 bg-inverse-surface border-t border-white/10">
+                                    <span class="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-secondary-container block mb-1">Espacio Publicitario</span>
+                                    <h3 class="font-display text-lg font-bold text-white leading-snug mb-3">¿Quieres anunciar tu comercio aquí?</h3>
+                                    <a href="{{ $adContactHref }}" {{ $adIsExternal ? 'target="_blank" rel="noopener noreferrer"' : '' }} class="w-full inline-flex items-center justify-center px-4 py-2.5 bg-primary text-on-primary rounded-none font-label text-xs font-semibold uppercase tracking-wider hover:bg-primary-container transition-colors">
+                                        Consultar Planes →
                                     </a>
                                 </div>
                             @endif

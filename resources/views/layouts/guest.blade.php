@@ -74,7 +74,7 @@
         </div>
         @endif
 
-        <div class="font-body text-on-surface antialiased min-h-screen flex flex-col">
+        <div class="font-body text-on-surface antialiased min-h-screen flex flex-col pb-16 lg:pb-0">
             @livewire('public-navigation')
 
             @unless(request()->routeIs('app.download'))
@@ -87,6 +87,9 @@
 
             <x-public-footer />
         </div>
+
+        <x-mobile-bottom-nav />
+        <x-toast-notifications />
 
         @livewireScripts
         <script>

@@ -53,17 +53,26 @@
                     </div>
                 </div>
 
-                @if($store->contact?->whatsapp ?? null)
-                    <div class="shrink-0">
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                    @if($store->contact?->whatsapp ?? null)
                         <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $store->contact->whatsapp) }}"
                            target="_blank"
+                           rel="noopener noreferrer"
                            wire:click.stop="logWhatsAppClick"
                            class="inline-flex items-center justify-center gap-3 px-7 py-3.5 bg-secondary hover:bg-on-secondary-container text-on-secondary rounded-none font-label text-sm font-semibold uppercase tracking-wider transition-colors">
                             <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.246 2.248 3.484 5.232 3.481 8.412-.003 6.557-5.338 11.892-11.893 11.892-1.997-.001-3.951-.5-5.688-1.448l-6.306 1.656zm6.29-4.143c1.589.943 3.197 1.441 4.747 1.441 5.383 0 9.765-4.382 9.767-9.764.001-2.607-1.011-5.059-2.846-6.895s-4.288-2.848-6.891-2.848c-5.385 0-9.767 4.382-9.767 9.764-.001 1.836.486 3.515 1.407 5.034l-.949 3.468 3.579-.94z" /></svg>
                             <span>Contactar por WhatsApp</span>
                         </a>
-                    </div>
-                @endif
+                    @endif
+                    <button type="button"
+                            onclick="window.zcShare({ title: @js($store->name . ' en ZonaCompras'), text: @js('Mira el catálogo de ' . $store->name . ' en ZonaCompras'), url: window.location.href })"
+                            class="inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-white/10 hover:bg-white/20 text-white border border-white/25 rounded-none font-label text-xs font-semibold uppercase tracking-wider transition-colors">
+                        <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                        </svg>
+                        <span>Compartir</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
