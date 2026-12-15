@@ -116,7 +116,9 @@ class Home extends Component
 
     public function render()
     {
-        $slides = CarouselSlide::where('is_active', true)->orderBy('position')->get();
+        $slides = \Illuminate\Support\Facades\Cache::remember('home_active_slides', now()->addMinutes(5), function () {
+            return CarouselSlide::where('is_active', true)->orderBy('position')->get();
+        });
         $query = Store::where('status', 'approved')
             ->where('is_suspended', false);
 
@@ -141,56 +143,64 @@ class Home extends Component
 
             $allResults = $resultsQuery->with(['store' => fn($q) => $q->select('id', 'name', 'slug', 'logo')->with('contact:id,store_id,whatsapp'), 'masterProduct'])
                 ->orderBy('price', 'asc')
+                ->limit(150)
                 ->get();
+
+            // Pre-cargar imágenes en 1 sola consulta (elimina N+1 de getImageUrl())
+            $searchProductNames = $allResults->pluck('name')->unique()->values();
+            $searchStoreIds = $allResults->pluck('store_id')->unique()->values();
+            $prefetchedImages = \App\Models\ProductImage::whereIn('store_id', $searchStoreIds)
+                ->whereIn('product_name', $searchProductNames)
+                ->get()
+                ->groupBy(fn($img) => $img->store_id . '|' . $img->product_name);
 
             // Group by MASTER PRODUCT ID if available, otherwise by Name Slug
             $grouped = $allResults->groupBy(function($p) {
                 return $p->master_product_id ? 'master_' . $p->master_product_id : 'slug_' . \Illuminate\Support\Str::slug($p->name);
             });
 
-            $this->searchResults = $grouped->map(function($group) {
+            $this->searchResults = $grouped->take(30)->map(function($group) use ($prefetchedImages) {
                 $mainProduct = $group->first();
                 
                 // If it's a master product group, use the master info
                 $name = $mainProduct->masterProduct ? $mainProduct->masterProduct->name : $mainProduct->name;
-                $imageUrl = $mainProduct->masterProduct ? asset('storage/' . $mainProduct->masterProduct->image_path) : $mainProduct->getImageUrl();
+                $fallbackImg = $prefetchedImages->get($mainProduct->store_id . '|' . $mainProduct->name)?->first();
+                $imageUrl = ($mainProduct->masterProduct && $mainProduct->masterProduct->image_path)
+                    ? asset('storage/' . $mainProduct->masterProduct->image_path)
+                    : ($fallbackImg ? asset('storage/' . $fallbackImg->image_path) : null);
                 $category = $mainProduct->masterProduct ? $mainProduct->masterProduct->category : $mainProduct->category;
 
                 return [
                     'name' => $name,
                     'count' => $group->count(),
-                    'min_price' => (float)$group->min('price'),
+                    'min_price' => (int) round((float) $group->min('price')),
                     'category' => $category,
                     'image_url' => $imageUrl,
                     'slug' => $mainProduct->slug,
                     'offers' => $group->take(10)->map(fn($p) => [
                         'id' => $p->id,
                         'store_name' => $p->store->name,
-                        'price' => (float)$p->price,
+                        'price' => (int) round((float) $p->price),
                     ])->toArray(),
                     'id' => $mainProduct->id, 
                 ];
-            })->take(30)->toArray();
+            })->toArray();
             
             $matchingStoreIds = $allResults->pluck('store_id')->unique()->toArray();
 
             $query->whereIn('id', $matchingStoreIds);
         }
 
-        // Fetch Latest 30 Products
-        $latestQuery = Product::with(['store' => function($q) {
-                $q->where('status', 'approved')->where('is_suspended', false)->with('contact');
-            }]);
-
-        if ($this->selectedCategory) {
-            $latestQuery->where('category', $this->selectedCategory);
-        }
-
-        $this->latestProducts = $latestQuery->orderBy('created_at', 'desc')
+        // Fetch Latest 30 Products directamente en SQL con LIMIT 30 (evita cargar toda la tabla en RAM)
+        $this->latestProducts = Product::with(['store.contact', 'masterProduct'])
+            ->whereHas('store', function($q) {
+                $q->where('status', 'approved')->where('is_suspended', false);
+            })
+            ->when($this->selectedCategory, fn($q) => $q->where('category', $this->selectedCategory))
+            ->orderBy('created_at', 'desc')
             ->orderBy('id', 'desc')
-            ->get()
-            ->filter(fn($p) => $p->store !== null)
-            ->take(30);
+            ->limit(30)
+            ->get();
 
         // Fetch active Vertical Sidebar Banner & Square Ad Banners
         $this->sidebarBanner = SidebarBanner::where('is_active', true)
@@ -198,16 +208,20 @@ class Home extends Component
             ->inRandomOrder()
             ->first();
 
-        $this->squareBanners = SidebarBanner::where('is_active', true)
-            ->where('type', 'square')
-            ->orderBy('order_index', 'asc')
-            ->orderBy('id', 'asc')
-            ->get();
+        $this->squareBanners = \Illuminate\Support\Facades\Cache::remember('home_square_banners', now()->addMinutes(5), function () {
+            return SidebarBanner::where('is_active', true)
+                ->where('type', 'square')
+                ->orderBy('order_index', 'asc')
+                ->orderBy('id', 'asc')
+                ->get();
+        });
 
-        $contactWhatsapp = preg_replace('/[^0-9]/', '', \App\Models\Setting::where('key', 'contact_whatsapp')->value('value') ?? '');
+        $contactWhatsapp = \Illuminate\Support\Facades\Cache::remember('home_contact_whatsapp', now()->addMinutes(10), function () {
+            return preg_replace('/[^0-9]/', '', \App\Models\Setting::where('key', 'contact_whatsapp')->value('value') ?? '');
+        });
 
-        $featuredStores = (clone $query)->where('is_featured', true)->with(['category', 'zone'])->get();
-        $otherStores = (clone $query)->where('is_featured', false)->with(['category', 'zone'])->get();
+        $featuredStores = (clone $query)->where('is_featured', true)->with(['category', 'zone'])->limit(24)->get();
+        $otherStores = (clone $query)->where('is_featured', false)->with(['category', 'zone'])->limit(24)->get();
         
         // Fetch latest 5 registered stores (editorial 5-col grid)
         $latestStores = Store::where('status', 'approved')
@@ -217,18 +231,25 @@ class Home extends Component
             ->with(['category', 'zone'])
             ->get();
 
-        $totalStoresCount = Store::where('status', 'approved')->where('is_suspended', false)->count();
-        $totalZonesCount = \App\Models\Zone::where('is_active', true)->count();
-        $totalProductsCount = Product::whereHas('store', fn ($q) => $q->where('status', 'approved')->where('is_suspended', false))->count();
+        $stats = \Illuminate\Support\Facades\Cache::remember('home_global_stats', now()->addMinutes(5), function () {
+            return [
+                'stores' => Store::where('status', 'approved')->where('is_suspended', false)->count(),
+                'zones' => \App\Models\Zone::where('is_active', true)->count(),
+                'products' => Product::whereHas('store', fn ($q) => $q->where('status', 'approved')->where('is_suspended', false))->count(),
+            ];
+        });
 
-        // Fetch Exchange Rates
-        $exchangeRates = \App\Models\ExchangeRate::all()->pluck('rate_to_pyg', 'currency_code');
+        $exchangeRates = \Illuminate\Support\Facades\Cache::remember('home_exchange_rates', now()->addMinutes(10), function () {
+            return \App\Models\ExchangeRate::all()->pluck('rate_to_pyg', 'currency_code');
+        });
 
-        $categories = Product::distinct('category')
-            ->whereNotNull('category')
-            ->where('category', '!=', '')
-            ->orderBy('category', 'asc')
-            ->pluck('category');
+        $categories = \Illuminate\Support\Facades\Cache::remember('home_product_categories', now()->addMinutes(10), function () {
+            return Product::distinct('category')
+                ->whereNotNull('category')
+                ->where('category', '!=', '')
+                ->orderBy('category', 'asc')
+                ->pluck('category');
+        });
 
         return view('livewire.home', [
             'categories' => $categories,
@@ -236,14 +257,14 @@ class Home extends Component
             'featuredStores' => $featuredStores,
             'latestStores' => $latestStores,
             'otherStores' => $otherStores,
-            'slides' => \App\Models\CarouselSlide::where('is_active', true)->orderBy('position')->get(),
+            'slides' => $slides,
             'matchingProducts' => $this->searchResults,
             'latestProducts' => $this->latestProducts,
             'squareBanners' => $this->squareBanners,
             'contactWhatsapp' => $contactWhatsapp,
-            'totalStoresCount' => $totalStoresCount,
-            'totalZonesCount' => $totalZonesCount,
-            'totalProductsCount' => $totalProductsCount,
+            'totalStoresCount' => $stats['stores'],
+            'totalZonesCount' => $stats['zones'],
+            'totalProductsCount' => $stats['products'],
         ])->layout('layouts.guest');
     }
 

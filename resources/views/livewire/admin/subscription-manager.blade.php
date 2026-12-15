@@ -21,6 +21,12 @@
             </div>
         @endif
 
+        @if(session()->has('error'))
+            <div class="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-2xl font-bold text-sm">
+                {{ session('error') }}
+            </div>
+        @endif
+
         <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-slate-100">
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
@@ -50,7 +56,7 @@
                                 <td class="p-6">
                                     <div class="text-sm font-medium text-slate-700">{{ $request->billingMethod->name }}</div>
                                     @if($request->proof_path)
-                                        <a href="{{ asset('storage/' . $request->proof_path) }}" target="_blank" class="text-indigo-600 text-xs font-bold hover:underline flex items-center mt-1">
+                                        <a href="{{ route('subscription-requests.proof', $request->id) }}" target="_blank" rel="noopener noreferrer" class="text-indigo-600 text-xs font-bold hover:underline flex items-center mt-1">
                                             <svg class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                                             Ver Comprobante
                                         </a>
@@ -69,10 +75,20 @@
                                 <td class="p-6">
                                     @if($request->status === 'pending')
                                         <div class="flex space-x-2">
-                                            <button wire:click="approveRequest({{ $request->id }})" class="p-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition shadow-sm" title="Aprobar">
+                                            <button type="button"
+                                                    wire:click="approveRequest({{ $request->id }})"
+                                                    wire:loading.attr="disabled"
+                                                    wire:target="approveRequest({{ $request->id }}),rejectRequest"
+                                                    class="p-2 bg-emerald-500 text-white rounded-lg hover:bg-emerald-600 transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                                                    title="Aprobar">
                                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
                                             </button>
-                                            <button onclick="const notes = prompt('Motivo del rechazo:'); if(notes) @this.rejectRequest({{ $request->id }}, notes)" class="p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition shadow-sm" title="Rechazar">
+                                            <button type="button"
+                                                    wire:loading.attr="disabled"
+                                                    wire:target="approveRequest,rejectRequest"
+                                                    onclick="const notes = prompt('Motivo del rechazo:'); if(notes) @this.rejectRequest({{ $request->id }}, notes)"
+                                                    class="p-2 bg-red-500 text-white rounded-lg hover:bg-red-600 transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                                                    title="Rechazar">
                                                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12" /></svg>
                                             </button>
                                         </div>

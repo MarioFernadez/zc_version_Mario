@@ -29,6 +29,10 @@ Route::middleware([
     // Eliminación de cuenta disponible incluso si el usuario aún no verificó su correo (requisito Google Play)
     Route::delete('/perfil/eliminar-cuenta', [\App\Http\Controllers\AccountDeletionController::class, 'destroy'])
         ->name('profile.delete-account');
+
+    // Comprobantes privados de suscripción (solo admin o dueño de la tienda)
+    Route::get('/subscription-requests/{subscriptionRequest}/proof', [\App\Http\Controllers\SubscriptionProofController::class, 'show'])
+        ->name('subscription-requests.proof');
 });
 
 Route::middleware([

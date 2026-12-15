@@ -24,3 +24,8 @@ yarn-error.log
 /zonacompras-app/android/local.properties
 *.jks
 *.keystore
+*.sql
+/fix_soteweb.php
+/seed_images.php
+/update_all_desc.php
+/update_desc.php
