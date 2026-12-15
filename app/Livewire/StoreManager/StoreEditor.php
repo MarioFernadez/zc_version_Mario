@@ -281,23 +281,24 @@ class StoreEditor extends Component
     // Logic for Price List
     public function loadPriceList()
     {
+        $this->items = [];
+
+        // Pre-fetch images and group them
+        $imagesGroups = [];
+        if ($this->isEditing && $this->store->id) {
+            $imagesGroups = \App\Models\ProductImage::where('store_id', $this->store->id)
+                ->get()
+                ->groupBy('product_name')
+                ->map(function($items) {
+                    return $items->map(fn($i) => asset('storage/' . $i->image_path))->toArray();
+                })
+                ->toArray();
+        }
+
         if ($this->store->price_list_csv_path && Storage::disk('public')->exists($this->store->price_list_csv_path)) {
             $content = Storage::disk('public')->get($this->store->price_list_csv_path);
             $lines = explode("\n", str_replace("\r", "", $content));
-            $this->items = [];
             $headerProcessed = false;
-
-            // Pre-fetch images and group them
-            $imagesGroups = [];
-            if ($this->isEditing && $this->store->id) {
-                $imagesGroups = \App\Models\ProductImage::where('store_id', $this->store->id)
-                    ->get()
-                    ->groupBy('product_name')
-                    ->map(function($items) {
-                        return $items->map(fn($i) => asset('storage/' . $i->image_path))->toArray();
-                    })
-                    ->toArray();
-            }
 
             foreach ($lines as $line) {
                 if (empty(trim($line))) continue;
@@ -314,7 +315,26 @@ class StoreEditor extends Component
                     'category' => $cols[2] ?? '',
                     'stock' => $cols[3] ?? 0,
                     'description' => $cols[4] ?? '',
-                    'image_urls' => $imagesGroups[$name] ?? [], // Now an array
+                    'image_urls' => $imagesGroups[$name] ?? [],
+                ];
+            }
+            return;
+        }
+
+        // Fallback: cargar productos existentes directamente desde la tabla products si no hay CSV aún
+        if ($this->isEditing && $this->store->id) {
+            $dbProducts = \App\Models\Product::where('store_id', $this->store->id)
+                ->orderBy('id', 'asc')
+                ->get();
+
+            foreach ($dbProducts as $p) {
+                $this->items[] = [
+                    'name' => $p->name,
+                    'price' => (int) round((float) $p->price),
+                    'category' => $p->category ?? '',
+                    'stock' => (int) ($p->stock ?? 0),
+                    'description' => $p->description ?? '',
+                    'image_urls' => $imagesGroups[$p->name] ?? [],
                 ];
             }
         }

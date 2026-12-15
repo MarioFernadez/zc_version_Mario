@@ -44,7 +44,9 @@
                     @endphp
 
                     @foreach($items_sidebar as $item)
-                        <button wire:click="$set('activeSection', '{{ $item['id'] }}'); mobileMenuOpen = false;" 
+                        <button type="button"
+                            wire:click="$set('activeSection', '{{ $item['id'] }}')"
+                            @click="mobileMenuOpen = false"
                             class="w-full flex items-center gap-4 px-5 py-4 rounded-none transition duration-300 group {{ $activeSection === $item['id'] ? 'bg-primary text-white shadow-lg shadow-none' : 'text-slate-600 hover:bg-surface-container-low' }}">
                             <svg class="h-6 w-6 shrink-0 {{ $activeSection === $item['id'] ? 'text-white' : 'text-slate-400 group-hover:text-primary' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $item['icon'] }}" />
