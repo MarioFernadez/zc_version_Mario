@@ -132,6 +132,18 @@
                     </div>
                 </div>
 
+                {{-- Botón App Android (visible en web, oculto automáticamente dentro de la app Capacitor) --}}
+                <a href="{{ route('app.download') }}"
+                   x-data="{ show: !(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) }"
+                   x-show="show"
+                   title="Instalar App Android"
+                   class="inline-flex items-center gap-1.5 px-3 py-2.5 bg-inverse-surface text-inverse-on-surface rounded-none border border-inverse-surface font-label text-xs font-semibold hover:bg-primary hover:border-primary transition-colors">
+                    <svg class="h-4 w-4 text-primary-container" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
+                    </svg>
+                    <span class="hidden sm:inline">App APK</span>
+                </a>
+
                 {{-- Wishlist Icon --}}
                 <a href="{{ route('wishlist') }}" title="Mis Favoritos" aria-label="Ver favoritos" class="relative inline-flex items-center justify-center w-10 h-10 bg-surface text-on-surface rounded-none border border-outline-variant hover:border-on-surface hover:bg-surface-container-low transition-colors">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">

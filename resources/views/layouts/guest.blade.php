@@ -76,14 +76,14 @@
 
         <div class="font-body text-on-surface antialiased min-h-screen flex flex-col">
             @livewire('public-navigation')
-            
-            <main class="flex-grow">
-                {{ $slot }}
-            </main>
 
             @unless(request()->routeIs('app.download'))
                 <x-app-install-banner />
             @endunless
+            
+            <main class="flex-grow">
+                {{ $slot }}
+            </main>
 
             <x-public-footer />
         </div>
