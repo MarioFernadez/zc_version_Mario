@@ -28,7 +28,7 @@ class AppDownloadController extends Controller
             'apkAvailable' => $apkAvailable,
             'apkSizeMb' => $apkSizeMb,
             'apkUpdatedAt' => $apkUpdatedAt,
-            'apkVersion' => '1.0',
+            'apkVersion' => '1.1',
         ]);
     }
 
