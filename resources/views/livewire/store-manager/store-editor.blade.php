@@ -1,7 +1,7 @@
-<div class="py-12 bg-surface-container-low min-h-screen">
+<div class="py-6 bg-surface-container-low min-h-full">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {{-- Header Navigation --}}
-        <div class="mb-10 flex items-center justify-between">
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
             <div>
                 <nav class="flex items-center space-x-2 text-sm font-bold text-slate-400 mb-2">
                     <a href="{{ route('dashboard') }}" class="hover:text-primary transition">Dashboard</a>
@@ -23,10 +23,10 @@
             @endif
         </div>
 
-        <div class="flex flex-col lg:flex-row gap-8" x-data="{ mobileMenuOpen: true }">
-            {{-- Navigation Sidebar --}}
-            <div class="w-full lg:w-1/4 shrink-0 transition-all" :class="mobileMenuOpen ? 'block' : 'hidden lg:block'">
-                <div class="bg-white rounded-none shadow-sm border border-outline-variant overflow-hidden sticky top-24 p-4 space-y-2">
+        <div class="flex flex-col lg:flex-row gap-6 items-start" x-data="{ mobileMenuOpen: true }">
+            {{-- Navigation Sidebar (compacto, sin cortes al hacer scroll) --}}
+            <div class="w-full lg:w-64 shrink-0 transition-all" :class="mobileMenuOpen ? 'block' : 'hidden lg:block'">
+                <div class="bg-white rounded-none shadow-sm border border-outline-variant lg:sticky lg:top-4 p-3 space-y-1 max-h-[calc(100vh-6rem)] overflow-y-auto custom-scrollbar">
                     @php
                         $items_sidebar = [
                             ['id' => 'info', 'label' => 'Información Básica', 'icon' => 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4'],
@@ -47,29 +47,29 @@
                         <button type="button"
                             wire:click="$set('activeSection', '{{ $item['id'] }}')"
                             @click="mobileMenuOpen = false"
-                            class="w-full flex items-center gap-4 px-5 py-4 rounded-none transition duration-300 group {{ $activeSection === $item['id'] ? 'bg-primary text-white shadow-lg shadow-none' : 'text-slate-600 hover:bg-surface-container-low' }}">
-                            <svg class="h-6 w-6 shrink-0 {{ $activeSection === $item['id'] ? 'text-white' : 'text-slate-400 group-hover:text-primary' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            class="w-full flex items-center gap-3 px-4 py-2.5 rounded-none transition duration-200 group {{ $activeSection === $item['id'] ? 'bg-primary text-white' : 'text-slate-600 hover:bg-surface-container-low' }}">
+                            <svg class="h-5 w-5 shrink-0 {{ $activeSection === $item['id'] ? 'text-white' : 'text-slate-400 group-hover:text-primary' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $item['icon'] }}" />
                             </svg>
-                            <span class="font-bold text-[15px] whitespace-nowrap">{{ $item['label'] }}</span>
+                            <span class="font-bold text-sm whitespace-nowrap">{{ $item['label'] }}</span>
                         </button>
                     @endforeach
 
                     @if($isEditing)
-                        <div class="h-px w-full bg-slate-100 my-4"></div>
+                        <div class="h-px w-full bg-slate-100 my-2"></div>
                         <a href="{{ route('stores.subscription', $store->id) }}" 
-                            class="w-full flex items-center gap-4 px-5 py-4 rounded-none text-amber-600 hover:bg-amber-50 transition duration-300 group shrink-0">
-                            <svg class="h-6 w-6 text-amber-500 group-hover:text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            class="w-full flex items-center gap-3 px-4 py-2.5 rounded-none text-amber-600 hover:bg-amber-50 transition duration-200 group shrink-0">
+                            <svg class="h-5 w-5 text-amber-500 group-hover:text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
                             </svg>
-                            <span class="font-bold text-[15px] whitespace-nowrap">Mi Plan</span>
+                            <span class="font-bold text-sm whitespace-nowrap">Mi Plan</span>
                         </a>
                     @endif
 
-                    <div class="mt-8 pt-6 border-t border-outline-variant">
-                        <button wire:click="save" wire:loading.attr="disabled" class="w-full bg-secondary hover:bg-on-secondary-container disabled:opacity-50 text-white font-black px-6 py-4 rounded-[1.5rem] transition shadow-xl shadow-emerald-100 flex items-center justify-center space-x-3 transform active:scale-95 shrink-0">
-                            <span wire:loading wire:target="save" class="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full"></span>
-                            <svg wire:loading.remove wire:target="save" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
+                    <div class="mt-3 pt-3 border-t border-outline-variant">
+                        <button wire:click="save" wire:loading.attr="disabled" class="w-full bg-secondary hover:bg-on-secondary-container disabled:opacity-50 text-white font-bold px-4 py-3 rounded-none transition flex items-center justify-center space-x-2 shrink-0 text-sm">
+                            <span wire:loading wire:target="save" class="animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></span>
+                            <svg wire:loading.remove wire:target="save" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" /></svg>
                             <span>Guardar</span>
                         </button>
                     </div>
@@ -77,7 +77,7 @@
             </div>
 
             {{-- Main Form Content --}}
-            <div class="w-full lg:w-3/4 transition-all" :class="!mobileMenuOpen ? 'block' : 'hidden lg:block'">
+            <div class="w-full lg:flex-1 min-w-0 transition-all" :class="!mobileMenuOpen ? 'block' : 'hidden lg:block'">
                 {{-- Back to Menu Mobile Button --}}
                 <div class="lg:hidden mb-6">
                     <button @click="mobileMenuOpen = true" class="flex items-center space-x-2 text-primary font-bold hover:text-indigo-700 transition">
@@ -369,23 +369,23 @@
                                                 <td class="px-6 py-4">
                                                     <div class="font-bold text-slate-700">{{ $item['name'] }}</div>
                                                 </td>
-                                                <td class="px-6 py-4 text-right">
-                                                    <div class="font-mono font-bold text-slate-700">Gs. {{ number_format($item['price'] ?: 0, 0, ',', '.') }}</div>
+                                                <td class="px-4 py-3 text-right whitespace-nowrap">
+                                                    <div class="font-mono font-bold text-slate-700 tabular-nums">Gs. {{ number_format($item['price'] ?: 0, 0, ',', '.') }}</div>
                                                 </td>
-                                                <td class="px-6 py-4">
+                                                <td class="px-4 py-3 whitespace-nowrap">
                                                     <div class="text-sm font-medium text-slate-500">{{ $item['category'] ?: 'General' }}</div>
                                                 </td>
-                                                <td class="px-6 py-4 text-center">
-                                                    <div class="font-bold text-slate-600">{{ $item['stock'] ?: 0 }}</div>
+                                                <td class="px-4 py-3 text-center whitespace-nowrap">
+                                                    <div class="font-bold text-slate-600 tabular-nums">{{ $item['stock'] ?: 0 }}</div>
                                                 </td>
                                                 @if($sync_mode !== 'api')
-                                                    <td class="px-6 py-4 rounded-r-2xl text-center">
-                                                        <div class="flex items-center justify-center space-x-2 opacity-0 group-hover:opacity-100 transition-all">
-                                                            <button type="button" wire:click="editProduct({{ $index }})" class="p-2 text-primary hover:text-primary hover:bg-surface-container-low rounded-xl transition-all">
-                                                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                                                    <td class="px-4 py-3 rounded-r-2xl text-center whitespace-nowrap">
+                                                        <div class="flex items-center justify-center space-x-1">
+                                                            <button type="button" wire:click="editProduct({{ $index }})" title="Editar producto" class="p-2 text-primary hover:bg-red-50 rounded-none transition-all">
+                                                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
                                                             </button>
-                                                            <button type="button" wire:click="removeItem({{ $index }})" class="p-2 text-slate-300 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all">
-                                                                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                                                            <button type="button" wire:click="removeItem({{ $index }})" title="Eliminar producto" class="p-2 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-none transition-all">
+                                                                <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
                                                             </button>
                                                         </div>
                                                 	</td>
