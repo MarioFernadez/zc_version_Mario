@@ -225,18 +225,19 @@
                  class="flex overflow-x-auto gap-6 pb-2 snap-x snap-mandatory scrollbar-hide">
                 @foreach($featuredStores as $store)
                 <div class="flex-shrink-0 w-full md:w-[calc(50%-12px)] snap-start">
-                    <article class="h-full bg-surface border border-outline-variant rounded-none p-6 flex items-center justify-between gap-4 transition-colors hover:border-on-surface group">
+                    <a href="{{ route('stores.public', $store->slug) }}"
+                       class="h-full bg-surface border border-outline-variant rounded-none p-6 flex items-center justify-between gap-4 transition-colors hover:border-on-surface hover:bg-surface-container-low/50 group cursor-pointer">
                         <div class="flex items-center gap-4 min-w-0">
                             <div class="w-14 h-14 bg-surface-container-low border border-outline-variant flex items-center justify-center shrink-0 overflow-hidden">
                                 @if($store->logo)
-                                    <img src="{{ asset('storage/' . $store->logo) }}" alt="{{ $store->name }}" class="w-full h-full object-contain p-1">
+                                    <img src="{{ asset('storage/' . $store->logo) }}" alt="{{ $store->name }}" loading="lazy" decoding="async" class="w-full h-full object-contain p-1">
                                 @else
                                     <span class="font-display text-xl font-bold text-on-surface">{{ strtoupper(substr($store->name, 0, 2)) }}</span>
                                 @endif
                             </div>
                             <div class="flex flex-col gap-1 min-w-0">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h3 class="font-title text-base font-semibold text-on-surface truncate">{{ $store->name }}</h3>
+                                    <h3 class="font-title text-base font-semibold text-on-surface group-hover:text-primary transition-colors truncate">{{ $store->name }}</h3>
                                     <span class="inline-flex items-center px-2 py-0.5 bg-primary text-on-primary rounded-none font-mono text-[10px] font-bold uppercase tracking-wider shrink-0">
                                         DESTACADA
                                     </span>
@@ -251,10 +252,10 @@
                                 </p>
                             </div>
                         </div>
-                        <a href="{{ route('stores.public', $store->slug) }}" class="font-label text-xs font-semibold text-on-surface hover:text-primary underline underline-offset-4 shrink-0 whitespace-nowrap">
+                        <span class="font-label text-xs font-semibold text-on-surface group-hover:text-primary underline underline-offset-4 shrink-0 whitespace-nowrap transition-colors">
                             Ver tienda →
-                        </a>
-                    </article>
+                        </span>
+                    </a>
                 </div>
                 @endforeach
             </div>
