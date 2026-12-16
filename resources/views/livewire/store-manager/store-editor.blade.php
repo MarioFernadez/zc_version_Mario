@@ -740,7 +740,7 @@
                                      x-data="{
                                         open: false,
                                         query: @entangle('newProduct.category'),
-                                        options: @js(array_values(array_unique(array_merge($productCategories->toArray(), ['General'])))),
+                                        options: @js(collect($productCategories)->push('General')->unique()->values()->all()),
                                         get filtered() {
                                             const q = (this.query || '').trim().toLowerCase();
                                             if (!q) return this.options;
