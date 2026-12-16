@@ -82,12 +82,14 @@ class Home extends Component
 
         $offers = $offersQuery->orderBy('price', 'asc')
             ->get()
+            ->unique('store_id')
+            ->values()
             ->map(fn($p) => [
                 'id' => $p->id,
                 'store_name' => $p->store->name,
                 'store_logo' => $p->store->logo ? asset('storage/' . $p->store->logo) : null,
                 'store_slug' => $p->store->slug,
-                'price' => (float)$p->price,
+                'price' => (int) round((float) $p->price),
                 'whatsapp' => preg_replace('/[^0-9]/', '', $p->store->contact->whatsapp ?? ''),
             ])->toArray();
 
@@ -244,10 +246,13 @@ class Home extends Component
         });
 
         $categories = \Illuminate\Support\Facades\Cache::remember('home_product_categories', now()->addMinutes(10), function () {
-            return Product::distinct('category')
+            return Product::whereHas('store', fn ($q) => $q->where('status', 'approved')->where('is_suspended', false))
                 ->whereNotNull('category')
                 ->where('category', '!=', '')
-                ->orderBy('category', 'asc')
+                ->selectRaw('category, COUNT(*) as total')
+                ->groupBy('category')
+                ->orderByDesc('total')
+                ->limit(12)
                 ->pluck('category');
         });
 

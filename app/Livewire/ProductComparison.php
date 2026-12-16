@@ -44,13 +44,15 @@ class ProductComparison extends Component
 
         $this->offers = $offersQuery->orderBy('price', 'asc')
             ->get()
+            ->unique('store_id')
+            ->values()
             ->map(fn($p) => [
                 'id' => $p->id,
                 'store_name' => $p->store->name,
                 'store_logo' => $p->store->logo ? asset('storage/' . $p->store->logo) : null,
                 'store_slug' => $p->store->slug,
                 'store_zone' => $p->store->zone->name ?? 'Encarnación',
-                'price' => (float)$p->price,
+                'price' => (int) round((float) $p->price),
                 'whatsapp' => preg_replace('/[^0-9]/', '', $p->store->contact->whatsapp ?? ''),
             ])->toArray();
     }
