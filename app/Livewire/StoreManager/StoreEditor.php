@@ -459,8 +459,10 @@ class StoreEditor extends Component
             $this->items[] = $this->newProduct;
         }
 
+        $this->persistPriceListNow();
+
         $this->resetModal();
-        session()->flash('message', 'Producto actualizado en la lista.');
+        session()->flash('message', 'Producto guardado automáticamente.');
     }
 
     public function removeItem($index)
@@ -471,6 +473,54 @@ class StoreEditor extends Component
         }
         unset($this->items[$index]);
         $this->items = array_values($this->items);
+
+        $this->persistPriceListNow();
+        session()->flash('message', 'Producto eliminado.');
+    }
+
+    /**
+     * Persiste inmediatamente la lista de productos (CSV + tabla products + limpia cachés)
+     * para que el usuario no tenga que presionar el botón "Guardar" general tras cada cambio.
+     */
+    private function persistPriceListNow(): void
+    {
+        if (! $this->isEditing || ! $this->store || ! $this->store->exists || $this->sync_mode !== 'manual') {
+            return;
+        }
+
+        $oldFilename = $this->store->price_list_csv_path;
+        $filename = 'price_lists/' . $this->store->id . '_' . time() . '.csv';
+
+        $handle = fopen('php://temp', 'r+');
+        fputcsv($handle, $this->headers, ';');
+        foreach ($this->items as $item) {
+            fputcsv($handle, [
+                $item['name'] ?? '',
+                (int) preg_replace('/\D/', '', (string) ($item['price'] ?? 0)),
+                $item['category'] ?? 'General',
+                max(0, (int) ($item['stock'] ?? 0)),
+                $item['description'] ?? '',
+            ], ';');
+        }
+        rewind($handle);
+        $csvContent = stream_get_contents($handle);
+        fclose($handle);
+
+        Storage::disk('public')->put($filename, $csvContent);
+        $this->store->update(['price_list_csv_path' => $filename]);
+
+        if ($oldFilename && $oldFilename !== $filename && Storage::disk('public')->exists($oldFilename)) {
+            Storage::disk('public')->delete($oldFilename);
+        }
+
+        if (empty($this->items)) {
+            \App\Models\Product::where('store_id', $this->store->id)->delete();
+        } else {
+            ProductSyncService::sync($this->store);
+        }
+
+        \Illuminate\Support\Facades\Cache::forget('home_product_categories');
+        \Illuminate\Support\Facades\Cache::forget('home_global_stats');
     }
 
     public function uploadImage($index)
@@ -630,7 +680,8 @@ class StoreEditor extends Component
 
         if (!empty($newItems)) {
             $this->items = array_merge($this->items, $newItems);
-            session()->flash('message', count($newItems) . ' productos importados.');
+            $this->persistPriceListNow();
+            session()->flash('message', count($newItems) . ' productos importados y guardados automáticamente.');
         }
 
         $this->importFile = null;
