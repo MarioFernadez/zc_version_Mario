@@ -35,7 +35,8 @@
                      class="absolute inset-0">
 
                     <div :style="`background-image: url('${slide.image}')`" class="w-full h-full bg-cover bg-center">
-                        <div class="absolute inset-0 bg-gradient-to-r from-inverse-surface/65 via-inverse-surface/25 to-transparent flex items-center">
+                        <div x-show="slide.title || slide.desc || slide.link"
+                             class="absolute inset-0 bg-gradient-to-r from-inverse-surface/70 via-inverse-surface/30 to-transparent flex items-center">
                             <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
                                 <div class="max-w-2xl text-left">
                                     <h2 x-show="slide.title" x-text="slide.title" class="font-display text-lg sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-0.5 sm:mb-4 leading-tight tracking-tight drop-shadow"></h2>
@@ -122,7 +123,7 @@
                 <button type="button"
                         wire:click="$set('selectedCategory', null)"
                         @click="document.getElementById('novedades')?.scrollIntoView({ behavior: 'smooth', block: 'start' })"
-                        class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 border font-label text-xs font-semibold transition-colors {{ is_null($selectedCategory) ? 'bg-on-surface text-surface border-on-surface' : 'bg-surface text-on-surface border-outline-variant hover:border-on-surface' }}">
+                        class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 border rounded-lg sm:rounded-none font-label text-xs font-semibold transition-colors {{ is_null($selectedCategory) ? 'bg-on-surface text-surface border-on-surface' : 'bg-surface text-on-surface border-outline-variant hover:border-on-surface' }}">
                     <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
                     </svg>
@@ -144,7 +145,7 @@
                     <button type="button"
                             wire:click="selectCategory('{{ addslashes($cat) }}')"
                             @click="document.getElementById('novedades')?.scrollIntoView({ behavior: 'smooth', block: 'start' })"
-                            class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 border font-label text-xs font-semibold transition-colors {{ $selectedCategory === $cat ? 'bg-primary text-on-primary border-primary' : 'bg-surface text-on-surface border-outline-variant hover:border-on-surface' }}">
+                            class="shrink-0 inline-flex items-center gap-2 px-3.5 py-2 border rounded-lg sm:rounded-none font-label text-xs font-semibold transition-colors {{ $selectedCategory === $cat ? 'bg-primary text-on-primary border-primary' : 'bg-surface text-on-surface border-outline-variant hover:border-on-surface' }}">
                         <svg class="h-3.5 w-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                             <path stroke-linecap="round" stroke-linejoin="round" d="{{ $iconPath }}" />
                         </svg>
@@ -313,37 +314,40 @@
                  @scroll.debounce.100ms="updateStatus()"
                  class="flex overflow-x-auto gap-3 sm:gap-6 pb-1 snap-x snap-mandatory no-scrollbar">
                 @foreach($featuredStores as $store)
-                <div class="flex-shrink-0 w-[82%] sm:w-[calc(50%-12px)] snap-start">
+                <div class="flex-shrink-0 w-[86%] sm:w-[calc(50%-12px)] snap-start">
                     <a href="{{ route('stores.public', $store->slug) }}"
-                       class="h-full bg-surface border border-outline-variant rounded-none p-4 sm:p-5 flex items-center justify-between gap-3 transition-colors hover:border-on-surface hover:bg-surface-container-low/50 group cursor-pointer">
-                        <div class="flex items-center gap-4 min-w-0">
-                            <div class="w-14 h-14 bg-surface-container-low border border-outline-variant flex items-center justify-center shrink-0 overflow-hidden">
+                       class="h-full bg-surface border border-outline-variant rounded-xl sm:rounded-none p-3.5 sm:p-5 flex items-center justify-between gap-3 transition-colors hover:border-on-surface hover:bg-surface-container-low/50 group cursor-pointer">
+                        <div class="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
+                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg sm:rounded-none bg-surface-container-low border border-outline-variant flex items-center justify-center shrink-0 overflow-hidden">
                                 @if($store->logo)
                                     <img src="{{ asset('storage/' . $store->logo) }}" alt="{{ $store->name }}" loading="lazy" decoding="async" class="w-full h-full object-contain p-1">
                                 @else
-                                    <span class="font-display text-xl font-bold text-on-surface">{{ strtoupper(substr($store->name, 0, 2)) }}</span>
+                                    <span class="font-display text-lg sm:text-xl font-bold text-on-surface">{{ strtoupper(substr($store->name, 0, 2)) }}</span>
                                 @endif
                             </div>
-                            <div class="flex flex-col gap-1 min-w-0">
-                                <div class="flex flex-wrap items-center gap-2">
-                                    <h3 class="font-title text-base font-semibold text-on-surface group-hover:text-primary transition-colors truncate">{{ $store->name }}</h3>
-                                    <span class="inline-flex items-center px-2 py-0.5 bg-primary text-on-primary rounded-none font-mono text-[10px] font-bold uppercase tracking-wider shrink-0">
+                            <div class="flex flex-col gap-1 min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 min-w-0">
+                                    <h3 class="font-title text-sm sm:text-base font-semibold text-on-surface group-hover:text-primary transition-colors truncate">{{ $store->name }}</h3>
+                                    <span class="inline-flex items-center px-1.5 py-0.5 bg-primary text-on-primary rounded sm:rounded-none font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-wider shrink-0">
                                         DESTACADA
                                     </span>
                                     @if($store->is_demo)
-                                        <span class="inline-flex items-center px-1.5 py-0.5 bg-surface-container text-on-surface-variant border border-outline-variant rounded-none font-mono text-[9px] uppercase tracking-wider shrink-0">
+                                        <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 bg-surface-container text-on-surface-variant border border-outline-variant rounded-none font-mono text-[9px] uppercase tracking-wider shrink-0">
                                             MUESTRA
                                         </span>
                                     @endif
                                 </div>
-                                <p class="font-mono text-[11px] uppercase tracking-wider text-on-surface-variant truncate">
+                                <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-on-surface-variant truncate">
                                     {{ $store->zone->name ?? 'Encarnación' }} · {{ $store->category->name ?? 'Comercio' }}
                                 </p>
                             </div>
                         </div>
-                        <span class="font-label text-xs font-semibold text-on-surface group-hover:text-primary underline underline-offset-4 shrink-0 whitespace-nowrap transition-colors">
+                        <span class="hidden sm:inline font-label text-xs font-semibold text-on-surface group-hover:text-primary underline underline-offset-4 shrink-0 whitespace-nowrap transition-colors">
                             Ver tienda →
                         </span>
+                        <svg class="sm:hidden h-4 w-4 text-on-surface-variant group-hover:text-primary shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                        </svg>
                     </a>
                 </div>
                 @endforeach

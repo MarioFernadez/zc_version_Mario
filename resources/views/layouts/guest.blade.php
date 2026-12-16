@@ -39,9 +39,9 @@
         </style>
     </head>
     <body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
-        <!-- Top Announcement Bar (Editorial Style) -->
+        <!-- Top Announcement Bar (solo tablet/PC; en móvil/app mantiene el header limpio) -->
         @if(($globalSettings['top_message_active'] ?? 'off') === 'on')
-        <div x-data="{ show: true }" x-show="show" class="bg-inverse-surface text-inverse-on-surface border-b border-outline-variant relative z-[60]">
+        <div x-data="{ show: true }" x-show="show" class="hidden md:block bg-inverse-surface text-inverse-on-surface border-b border-outline-variant relative z-[60]">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-4">
                 {{-- Social Links (Desktop Left) --}}
                 <div class="hidden lg:flex items-center space-x-4 shrink-0">

@@ -224,15 +224,15 @@
                 }
              }"
              @click.away="showSuggestions = false">
-            <form action="{{ route('home') }}" method="GET" @submit="saveSearch($wire.search)" class="w-full flex items-stretch">
+            <form action="{{ route('home') }}" method="GET" @submit="saveSearch($wire.search)" class="w-full flex items-stretch rounded-lg overflow-hidden border border-outline-variant focus-within:border-on-surface bg-surface-container-low">
                 <input type="text"
                        name="search"
                        wire:model.live.debounce.150ms="search"
                        @focus="showSuggestions = true"
                        autocomplete="off"
                        placeholder="Buscar productos o tiendas..."
-                       class="flex-1 bg-surface-container-low border border-outline-variant rounded-none px-3 py-2 text-xs font-body text-on-surface placeholder:text-outline focus:border-on-surface focus:bg-surface focus:ring-0">
-                <button type="submit" class="px-4 py-2 bg-on-surface text-surface font-label text-xs font-semibold uppercase tracking-wider">
+                       class="flex-1 bg-transparent border-0 px-3.5 py-2.5 text-xs font-body text-on-surface placeholder:text-outline focus:ring-0">
+                <button type="submit" class="px-4 py-2.5 bg-on-surface text-surface font-label text-xs font-semibold uppercase tracking-wider shrink-0">
                     Buscar
                 </button>
             </form>
