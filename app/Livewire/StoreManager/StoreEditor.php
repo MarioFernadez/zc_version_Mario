@@ -413,6 +413,12 @@ class StoreEditor extends Component
             }
         }
 
+        // Normalizar precio en Guaraníes eliminando puntos de miles si llegan formateados
+        if (isset($this->newProduct['price'])) {
+            $cleanPrice = preg_replace('/\D/', '', (string) $this->newProduct['price']);
+            $this->newProduct['price'] = $cleanPrice !== '' ? (int) $cleanPrice : '';
+        }
+
         $this->validate([
             'newProduct.name' => 'required|string|max:255',
             'newProduct.price' => 'required|numeric|min:1',
@@ -469,6 +475,12 @@ class StoreEditor extends Component
 
     public function uploadImage($index)
     {
+        // Normalizar precio en Guaraníes eliminando puntos de miles si llegan formateados
+        if (isset($this->newProduct['price'])) {
+            $cleanPrice = preg_replace('/\D/', '', (string) $this->newProduct['price']);
+            $this->newProduct['price'] = $cleanPrice !== '' ? (int) $cleanPrice : '';
+        }
+
         $this->validate(["tempImages.{$index}" => 'image|max:1024']);
         $item = $this->items[$index];
         if (empty($item['name'])) {
@@ -558,6 +570,12 @@ class StoreEditor extends Component
             $this->importFile = null;
             session()->flash('message', 'La importación externa está desactivada en modo automático (POS).');
             return;
+        }
+
+        // Normalizar precio en Guaraníes eliminando puntos de miles si llegan formateados
+        if (isset($this->newProduct['price'])) {
+            $cleanPrice = preg_replace('/\D/', '', (string) $this->newProduct['price']);
+            $this->newProduct['price'] = $cleanPrice !== '' ? (int) $cleanPrice : '';
         }
 
         $this->validate([

@@ -724,9 +724,35 @@
                                 </div>
 
                                 <div class="grid grid-cols-2 gap-4">
-                                    <div class="space-y-1">
+                                    <div class="space-y-1"
+                                         x-data="{
+                                            raw: @entangle('newProduct.price'),
+                                            display: '',
+                                            format(val) {
+                                                const digits = String(val ?? '').replace(/\D/g, '');
+                                                if (!digits) return '';
+                                                return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+                                            },
+                                            init() {
+                                                this.display = this.format(this.raw);
+                                                this.$watch('raw', value => {
+                                                    const formatted = this.format(value);
+                                                    if (this.display !== formatted) this.display = formatted;
+                                                });
+                                            },
+                                            onInput(e) {
+                                                const digits = e.target.value.replace(/\D/g, '');
+                                                this.raw = digits ? parseInt(digits, 10) : '';
+                                                this.display = this.format(digits);
+                                            }
+                                         }">
                                         <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Precio (Gs.)</label>
-                                        <input type="number" wire:model="newProduct.price" class="w-full px-5 py-3 bg-surface-container-low border-transparent rounded-none font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-on-surface transition-all">
+                                        <input type="text"
+                                               inputmode="numeric"
+                                               x-model="display"
+                                               @input="onInput($event)"
+                                               placeholder="Ej: 50.000"
+                                               class="w-full px-5 py-3 bg-surface-container-low border-transparent rounded-none font-mono font-bold text-slate-700 tabular-nums focus:bg-white focus:ring-2 focus:ring-on-surface transition-all">
                                         @error('newProduct.price') <span class="text-red-500 text-[10px] font-bold">{{ $message }}</span> @enderror
                                     </div>
                                     <div class="space-y-1">
