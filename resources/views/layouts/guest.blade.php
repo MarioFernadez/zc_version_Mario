@@ -34,6 +34,7 @@
         @livewireStyles
         @stack('head')
         <style>
+            :root { --zc-safe-top: env(safe-area-inset-top, 0px); }
             .no-scrollbar::-webkit-scrollbar { display: none; }
             .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         </style>
@@ -98,9 +99,14 @@
                 const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
 
                 if (isNative) {
-                    const topInset = parseFloat(getComputedStyle(document.body).paddingTop) || 0;
-                    if (topInset < 16) {
-                        document.body.style.paddingTop = '28px';
+                    // Garantiza espacio real para la barra de estado (reloj/batería) tanto arriba como en headers sticky al hacer scroll
+                    const probe = document.createElement('div');
+                    probe.style.paddingTop = 'env(safe-area-inset-top, 0px)';
+                    document.body.appendChild(probe);
+                    const detectedTop = parseFloat(getComputedStyle(probe).paddingTop) || 0;
+                    probe.remove();
+                    if (detectedTop < 24) {
+                        document.documentElement.style.setProperty('--zc-safe-top', '32px');
                     }
 
                     // Botón Atrás inteligente de Android (@capacitor/app)

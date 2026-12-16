@@ -1,4 +1,6 @@
-<header x-data="{ open: false, exploreOpen: false, mobileCats: false, mobileZones: false }" class="bg-surface border-b border-outline-variant sticky top-0 z-50">
+<header x-data="{ open: false, exploreOpen: false, mobileCats: false, mobileZones: false }"
+        style="padding-top: var(--zc-safe-top, 0px);"
+        class="bg-surface border-b border-outline-variant sticky top-0 z-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {{-- Single Clean Row: Logo | Search | Compact Actions --}}
         <div class="flex items-center justify-between py-3.5 gap-4 lg:gap-6">
