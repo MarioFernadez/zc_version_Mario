@@ -305,6 +305,37 @@ class PruebaDemoSeeder extends Seeder
             }
         }
 
+        // 7. Carrusel principal (mismas imágenes oficiales de zc.soteweb.com) + barra superior
+        \App\Models\CarouselSlide::updateOrCreate(
+            ['position' => 0],
+            [
+                'image_url' => '/images/carousel/slide-1.jpg',
+                'title' => 'En Encarnación',
+                'description' => 'Tu directorio de Compras',
+                'link' => '',
+                'is_active' => true,
+            ]
+        );
+        \App\Models\CarouselSlide::updateOrCreate(
+            ['position' => 1],
+            [
+                'image_url' => '/images/carousel/slide-2.jpg',
+                'title' => '',
+                'description' => '',
+                'link' => '',
+                'is_active' => true,
+            ]
+        );
+
+        \App\Models\Setting::updateOrCreate(['key' => 'top_message_active'], ['value' => 'on']);
+        \App\Models\Setting::updateOrCreate(
+            ['key' => 'top_message_text'],
+            ['value' => 'LLEVANDO EL COMERCIO Y TURISMO DE ENCARNACIÓN AL MUNDO DIGITAL. UNITE YA, ES GRATIS!']
+        );
+
+        \Illuminate\Support\Facades\Cache::forget('home_active_slides');
+        \Illuminate\Support\Facades\Cache::forget('global_settings');
+
         if ($this->command) {
             $this->command->info('Datos de prueba cargados con éxito:');
             $this->command->info(' - Cuenta Tienda: tienda@prueba.soteweb.com / password123');
