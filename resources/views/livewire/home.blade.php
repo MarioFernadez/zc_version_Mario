@@ -356,39 +356,42 @@
     </section>
     @endif
 
-    {{-- Nuevas Tiendas (Editorial Continuous Grid) --}}
+    {{-- Nuevas Tiendas (Carrusel horizontal en móvil sin huecos vacíos, grid de 5 cols en PC) --}}
     @if($latestStores->isNotEmpty())
-    <section class="border-b border-outline-variant bg-surface-container-low py-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-6">
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div class="flex flex-col gap-1">
-                    <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">RECIÉN SUMADAS AL DIRECTORIO</span>
-                    <h2 class="font-headline text-2xl md:text-3xl font-bold text-on-surface tracking-tight">Nuevas Tiendas</h2>
+    <section class="border-b border-outline-variant bg-surface-container-low py-6 sm:py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col gap-4 sm:gap-6">
+            <div class="flex items-end justify-between gap-4">
+                <div class="flex flex-col gap-0.5 sm:gap-1">
+                    <span class="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">RECIÉN SUMADAS AL DIRECTORIO</span>
+                    <h2 class="font-headline text-xl sm:text-2xl md:text-3xl font-bold text-on-surface tracking-tight">Nuevas Tiendas</h2>
                 </div>
-                <a href="{{ route('stores.public_list') }}" class="inline-flex items-center justify-center gap-2 px-4 py-2 bg-surface text-on-surface rounded-none border border-on-surface font-label text-xs font-semibold uppercase tracking-wider hover:bg-on-surface hover:text-surface transition-colors self-start sm:self-auto">
+                <a href="{{ route('stores.public_list') }}" class="sm:hidden font-mono text-[11px] font-bold uppercase tracking-wider text-primary shrink-0">
+                    Ver todas →
+                </a>
+                <a href="{{ route('stores.public_list') }}" class="hidden sm:inline-flex items-center justify-center gap-2 px-4 py-2 bg-surface text-on-surface rounded-none border border-on-surface font-label text-xs font-semibold uppercase tracking-wider hover:bg-on-surface hover:text-surface transition-colors">
                     <span>Ver más tiendas</span>
                     <span>→</span>
                 </a>
             </div>
 
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 border-t border-l border-outline-variant items-stretch">
+            <div class="flex overflow-x-auto gap-3 pb-1 snap-x snap-mandatory no-scrollbar sm:grid sm:grid-cols-3 lg:grid-cols-5 sm:gap-0 sm:pb-0 sm:overflow-visible sm:border-t sm:border-l border-outline-variant items-stretch">
                 @foreach($latestStores as $store)
                 <a href="{{ route('stores.public', $store->slug) }}"
-                   class="h-full bg-surface border-r border-b border-outline-variant rounded-none p-5 flex flex-col justify-between gap-5 transition-colors hover:bg-surface-container group">
+                   class="flex-shrink-0 w-[45%] sm:w-auto snap-start h-full bg-surface border sm:border-0 sm:border-r sm:border-b border-outline-variant rounded-xl sm:rounded-none p-3.5 sm:p-5 flex flex-col justify-between gap-3.5 sm:gap-5 transition-colors hover:bg-surface-container group">
                     <div class="flex items-start justify-between gap-2">
-                        <div class="w-11 h-11 bg-surface-container-low border border-outline-variant flex items-center justify-center overflow-hidden shrink-0">
+                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg sm:rounded-none bg-surface-container-low border border-outline-variant flex items-center justify-center overflow-hidden shrink-0">
                             @if($store->logo)
                                 <img src="{{ asset('storage/' . $store->logo) }}" alt="{{ $store->name }}" class="w-full h-full object-contain p-1">
                             @else
-                                <span class="font-headline text-base font-bold text-on-surface">{{ strtoupper(substr($store->name, 0, 1)) }}</span>
+                                <span class="font-headline text-sm sm:text-base font-bold text-on-surface">{{ strtoupper(substr($store->name, 0, 1)) }}</span>
                             @endif
                         </div>
                         @if($store->is_demo)
-                            <span class="font-mono text-[9px] uppercase text-outline border border-outline-variant px-1.5 py-0.5">Muestra</span>
+                            <span class="font-mono text-[8px] sm:text-[9px] uppercase text-outline border border-outline-variant rounded sm:rounded-none px-1.5 py-0.5">Muestra</span>
                         @endif
                     </div>
-                    <header class="flex flex-col gap-1">
-                        <h3 class="font-title text-sm font-semibold text-on-surface group-hover:text-primary transition-colors line-clamp-1">{{ $store->name }}</h3>
+                    <header class="flex flex-col gap-0.5 sm:gap-1">
+                        <h3 class="font-title text-xs sm:text-sm font-semibold text-on-surface group-hover:text-primary transition-colors line-clamp-1">{{ $store->name }}</h3>
                         <p class="font-mono text-[10px] uppercase tracking-wider text-on-surface-variant truncate">{{ $store->zone->name ?? 'Encarnación' }}</p>
                     </header>
                 </a>
@@ -417,34 +420,34 @@
                     <div wire:loading.class="opacity-50 pointer-events-none" wire:target="selectCategory,selectedCategory" class="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6 items-stretch transition-opacity">
                         @forelse($latestProducts as $product)
                         <article wire:click="openProduct({{ $product->id }})"
-                                 class="h-full bg-surface border border-outline-variant rounded-none flex flex-col justify-between transition-colors hover:border-on-surface group cursor-pointer">
+                                 class="h-full bg-surface border border-outline-variant rounded-xl sm:rounded-none overflow-hidden flex flex-col justify-between transition-colors hover:border-on-surface group cursor-pointer">
                             <div>
                                 {{-- Product Image --}}
-                                <div class="relative bg-surface-container-low border-b border-outline-variant aspect-[4/3] overflow-hidden p-4 flex items-center justify-center">
+                                <div class="relative bg-surface-container-low border-b border-outline-variant aspect-[4/3] overflow-hidden p-2.5 sm:p-4 flex items-center justify-center">
                                     @php $imageUrl = $product->getImageUrl(); @endphp
                                     @if($imageUrl)
                                         <img src="{{ $imageUrl }}" alt="{{ $product->name }}" loading="lazy" decoding="async" class="w-full h-full object-contain img-zoom-hover">
                                     @else
                                         <div class="w-full h-full flex items-center justify-center text-outline-variant">
-                                            <svg class="w-14 h-14" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 16H6c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h12c.55 0 1 .45 1 1v12c0 .55-.45 1-1 1zm-4.5-9L11 14l-2.5-3L5 17h14l-4.5-7z"/></svg>
+                                            <svg class="w-12 h-12 sm:w-14 sm:h-14" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 16H6c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h12c.55 0 1 .45 1 1v12c0 .55-.45 1-1 1zm-4.5-9L11 14l-2.5-3L5 17h14l-4.5-7z"/></svg>
                                         </div>
                                     @endif
 
                                     @if($product->stock <= 0)
-                                        <span class="absolute top-3 left-3 bg-outline text-white font-mono text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider z-10">
+                                        <span class="absolute top-2 left-2 sm:top-3 sm:left-3 bg-outline text-white font-mono text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded sm:rounded-none uppercase tracking-wider z-10">
                                             Agotado
                                         </span>
                                     @elseif($product->created_at && $product->created_at->gt(now()->subDays(7)))
-                                        <span class="absolute top-3 left-3 bg-primary text-on-primary font-mono text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider z-10">
+                                        <span class="absolute top-2 left-2 sm:top-3 sm:left-3 bg-primary text-on-primary font-mono text-[9px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded sm:rounded-none uppercase tracking-wider z-10">
                                             NUEVO
                                         </span>
                                     @endif
 
-                                    {{-- Square Wishlist Button --}}
+                                    {{-- Wishlist Button --}}
                                     <button wire:click.stop="toggleWishlist({{ $product->id }})"
                                             type="button"
                                             aria-label="Guardar en favoritos"
-                                            class="absolute top-3 right-3 z-10 w-9 h-9 bg-surface border border-outline-variant flex items-center justify-center transition-colors hover:border-on-surface {{ in_array($product->id, $wishlist) ? 'text-primary border-primary' : 'text-on-surface-variant hover:text-primary' }}">
+                                            class="absolute top-2 right-2 sm:top-3 sm:right-3 z-10 w-8 h-8 sm:w-9 sm:h-9 rounded-lg sm:rounded-none bg-surface border border-outline-variant flex items-center justify-center transition-colors hover:border-on-surface {{ in_array($product->id, $wishlist) ? 'text-primary border-primary' : 'text-on-surface-variant hover:text-primary' }}">
                                         <svg class="h-4 w-4" fill="{{ in_array($product->id, $wishlist) ? 'currentColor' : 'none' }}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
                                         </svg>
