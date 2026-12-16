@@ -68,9 +68,7 @@ class Home extends Component
 
         // Fetch sibling offers with the same name OR same master product for comparison
         $offersQuery = Product::with('store.contact')
-            ->whereHas('store', function($q) {
-                $q->where('status', 'approved')->where('is_suspended', false);
-            });
+            ->whereHas('store', fn ($q) => $q->active());
 
         if ($product->master_product_id) {
             $offersQuery->where('master_product_id', $product->master_product_id);
@@ -88,7 +86,7 @@ class Home extends Component
                 'store_logo' => $p->store->logo ? asset('storage/' . $p->store->logo) : null,
                 'store_slug' => $p->store->slug,
                 'price' => (int) round((float) $p->price),
-                'whatsapp' => preg_replace('/[^0-9]/', '', $p->store->contact->whatsapp ?? ''),
+                'whatsapp' => $p->store->contact?->whatsapp_clean ?? '',
             ])->toArray();
 
         $this->selectedProductData = [
@@ -99,7 +97,7 @@ class Home extends Component
             'category' => $product->masterProduct ? $product->masterProduct->category : $product->category,
             'store_name' => $product->store->name,
             'store_slug' => $product->store->slug,
-            'whatsapp' => preg_replace('/[^0-9]/', '', $product->store->contact->whatsapp ?? ''),
+            'whatsapp' => $product->store->contact?->whatsapp_clean ?? '',
             'images' => array_unique($images),
             'offers' => $offers, // The key comparison data
             'offers_count' => count($offers),
@@ -119,8 +117,7 @@ class Home extends Component
         $slides = \Illuminate\Support\Facades\Cache::remember('home_active_slides', now()->addMinutes(5), function () {
             return CarouselSlide::where('is_active', true)->orderBy('position')->get();
         });
-        $query = Store::where('status', 'approved')
-            ->where('is_suspended', false);
+        $query = Store::active();
 
         $this->searchResults = [];
 
@@ -133,9 +130,7 @@ class Home extends Component
                     $q->where('name', $likeOp, $searchTerm)
                       ->orWhere('category', $likeOp, $searchTerm);
                 })
-                ->whereHas('store', function($q) {
-                    $q->where('status', 'approved')->where('is_suspended', false);
-                });
+                ->whereHas('store', fn ($q) => $q->active());
 
             if ($this->selectedCategory) {
                 $resultsQuery->where('category', $this->selectedCategory);
@@ -199,9 +194,7 @@ class Home extends Component
 
         // Fetch Latest 30 Products directamente en SQL con LIMIT 30 (evita cargar toda la tabla en RAM)
         $this->latestProducts = Product::with(['store.contact', 'masterProduct'])
-            ->whereHas('store', function($q) {
-                $q->where('status', 'approved')->where('is_suspended', false);
-            })
+            ->whereHas('store', fn ($q) => $q->active())
             ->when($this->selectedCategory, fn($q) => $q->where('category', $this->selectedCategory))
             ->orderBy('created_at', 'desc')
             ->orderBy('id', 'desc')
@@ -230,8 +223,7 @@ class Home extends Component
         $otherStores = (clone $query)->where('is_featured', false)->with(['category', 'zone'])->limit(24)->get();
         
         // Fetch latest 5 registered stores (editorial 5-col grid)
-        $latestStores = Store::where('status', 'approved')
-            ->where('is_suspended', false)
+        $latestStores = Store::active()
             ->orderBy('created_at', 'desc')
             ->take(5)
             ->with(['category', 'zone'])
@@ -239,9 +231,9 @@ class Home extends Component
 
         $stats = \Illuminate\Support\Facades\Cache::remember('home_global_stats', now()->addMinutes(5), function () {
             return [
-                'stores' => Store::where('status', 'approved')->where('is_suspended', false)->count(),
+                'stores' => Store::active()->count(),
                 'zones' => \App\Models\Zone::where('is_active', true)->count(),
-                'products' => Product::whereHas('store', fn ($q) => $q->where('status', 'approved')->where('is_suspended', false))->count(),
+                'products' => Product::whereHas('store', fn ($q) => $q->active())->count(),
             ];
         });
 
@@ -250,7 +242,7 @@ class Home extends Component
         });
 
         $categories = \Illuminate\Support\Facades\Cache::remember('home_product_categories', now()->addMinutes(10), function () {
-            return Product::whereHas('store', fn ($q) => $q->where('status', 'approved')->where('is_suspended', false))
+            return Product::whereHas('store', fn ($q) => $q->active())
                 ->whereNotNull('category')
                 ->where('category', '!=', '')
                 ->selectRaw('category, COUNT(*) as total')

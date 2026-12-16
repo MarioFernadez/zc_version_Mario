@@ -3,8 +3,6 @@
 namespace App\Livewire\StoreManager;
 
 use App\Models\Store;
-use App\Models\StoreLocation;
-use App\Models\StoreContact;
 use App\Models\PaymentMethod;
 use App\Models\ShippingDestination;
 use App\Services\ProductSyncService;

@@ -486,7 +486,7 @@
                                     </a>
                                 </div>
                                 @php
-                                    $wa = preg_replace('/[^0-9]/', '', $product->store->contact->whatsapp ?? '');
+                                    $wa = $product->store->contact?->whatsapp_clean ?? '';
                                 @endphp
                                 @if($wa)
                                     <a href="https://wa.me/{{ $wa }}?text={{ urlencode('¡Hola! Vi su producto ' . $product->name . ' en ZonaCompras.') }}"

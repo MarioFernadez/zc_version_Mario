@@ -54,8 +54,8 @@
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3 shrink-0">
-                    @if($store->contact?->whatsapp ?? null)
-                        <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $store->contact->whatsapp) }}"
+                    @if($store->contact?->whatsapp_clean)
+                        <a href="https://wa.me/{{ $store->contact->whatsapp_clean }}"
                            target="_blank"
                            rel="noopener noreferrer"
                            wire:click.stop="logWhatsAppClick"
@@ -282,7 +282,7 @@
 
                             <div class="p-4 pt-0">
                                 @php
-                                    $whatsapp = preg_replace('/[^0-9]/', '', $store->contact->whatsapp ?? '');
+                                    $whatsapp = $store->contact?->whatsapp_clean ?? '';
                                     $formattedPriceForWa = $selectedCurrency === 'PYG'
                                         ? number_format($displayPrice, 0, ',', '.') . ' Gs'
                                         : $displaySymbol . ' ' . number_format($displayPrice, 2, ',', '.');

@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
+use App\Http\Controllers\Api\V1\BaseApiController;
 use App\Models\ActivityLog;
 use App\Models\Store;
 use App\Services\ProductSyncService;
@@ -10,7 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
-class StoreSyncController extends Controller
+class StoreSyncController extends BaseApiController
 {
     public function sync(Request $request): JsonResponse
     {
@@ -18,37 +18,21 @@ class StoreSyncController extends Controller
         $apiToken = $request->header('X-API-TOKEN');
 
         if (! is_string($apiToken) || trim($apiToken) === '') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Cabecera X-API-TOKEN no proporcionada.',
-                'error_code' => 'MISSING_API_TOKEN',
-            ], 401);
+            return $this->error('Cabecera X-API-TOKEN no proporcionada.', 401, 'MISSING_API_TOKEN');
         }
 
         $store = Store::where('api_token', $apiToken)->first();
 
         if (! $store || ! hash_equals((string) $store->api_token, $apiToken)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Tienda no encontrada o token inválido.',
-                'error_code' => 'INVALID_API_TOKEN',
-            ], 401);
+            return $this->error('Tienda no encontrada o token inválido.', 401, 'INVALID_API_TOKEN');
         }
 
         if ($store->is_suspended || $store->status !== 'approved') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Esta tienda no está habilitada para sincronizar catálogo.',
-                'error_code' => 'STORE_INACTIVE',
-            ], 403);
+            return $this->error('Esta tienda no está habilitada para sincronizar catálogo.', 403, 'STORE_INACTIVE');
         }
 
         if ($store->sync_mode !== 'api') {
-            return response()->json([
-                'success' => false,
-                'message' => 'Esta tienda no tiene activa la sincronización por API.',
-                'error_code' => 'API_SYNC_DISABLED',
-            ], 403);
+            return $this->error('Esta tienda no tiene activa la sincronización por API.', 403, 'API_SYNC_DISABLED');
         }
 
         $validated = $request->validate([
@@ -91,11 +75,7 @@ class StoreSyncController extends Controller
         fclose($handle);
 
         if ($validCount === 0) {
-            return response()->json([
-                'success' => false,
-                'message' => 'No se recibieron productos con precio válido en Guaraníes.',
-                'error_code' => 'NO_VALID_ITEMS',
-            ], 422);
+            return $this->error('No se recibieron productos con precio válido en Guaraníes.', 422, 'NO_VALID_ITEMS');
         }
 
         $oldPath = $store->price_list_csv_path;
@@ -111,14 +91,10 @@ class StoreSyncController extends Controller
 
         ActivityLog::log("Sincronizó catálogo POS vía API ({$validCount} productos) para {$store->name}", 'info', $store);
 
-        return response()->json([
-            'success' => true,
-            'message' => 'Catálogo sincronizado con éxito.',
-            'data' => [
-                'count' => $validCount,
-                'currency' => 'PYG',
-                'timestamp' => now()->toIso8601String(),
-            ],
-        ]);
+        return $this->success([
+            'count' => $validCount,
+            'currency' => 'PYG',
+            'timestamp' => now()->toIso8601String(),
+        ], 'Catálogo sincronizado con éxito.');
     }
 }

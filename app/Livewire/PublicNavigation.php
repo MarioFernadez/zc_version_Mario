@@ -34,9 +34,7 @@ class PublicNavigation extends Component
 
         $likeOp = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
         $this->suggestions = \App\Models\Product::where('name', $likeOp, '%' . $this->search . '%')
-            ->whereHas('store', function ($q) {
-                $q->where('status', 'approved')->where('is_suspended', false);
-            })
+            ->whereHas('store', fn ($q) => $q->active())
             ->select('name')
             ->distinct()
             ->take(8)

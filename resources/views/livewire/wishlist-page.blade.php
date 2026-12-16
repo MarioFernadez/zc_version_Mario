@@ -67,7 +67,7 @@
                                     {{ $product->store->name }}
                                 </a>
                             </div>
-                            @php $wa = preg_replace('/[^0-9]/', '', $product->store->contact->whatsapp ?? ''); @endphp
+                            @php $wa = $product->store->contact?->whatsapp_clean ?? ''; @endphp
                             <a href="https://wa.me/{{ $wa }}?text={{ urlencode('¡Hola! Vi su producto ' . $product->name . ' en ZonaCompras.') }}" target="_blank" onclick="event.stopPropagation()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-secondary text-on-secondary rounded-none font-label text-xs font-semibold hover:bg-on-secondary-container transition-colors shrink-0">
                                 <span>WhatsApp</span>
                             </a>

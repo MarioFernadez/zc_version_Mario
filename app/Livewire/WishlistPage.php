@@ -63,7 +63,7 @@ class WishlistPage extends Component
             'category' => $product->category,
             'store_name' => $product->store->name,
             'store_slug' => $product->store->slug,
-            'whatsapp' => preg_replace('/[^0-9]/', '', $product->store->contact->whatsapp ?? ''),
+            'whatsapp' => $product->store->contact?->whatsapp_clean ?? '',
             'images' => $images,
         ];
         

@@ -15,7 +15,6 @@ use Illuminate\Support\Facades\Route;
 
 use App\Livewire\StoreManager\StoreList;
 use App\Livewire\StoreManager\StoreEditor;
-use App\Livewire\StoreManager\PriceListManager;
 use App\Livewire\PublicStoreView;
 
 use App\Livewire\Home;
@@ -75,7 +74,7 @@ Route::get('/tiendas', \App\Livewire\PublicStoreList::class)->name('stores.publi
 
 Route::get('/tienda/{slug}', PublicStoreView::class)->name('stores.public');
 Route::get('/comparar/{slug}', \App\Livewire\ProductComparison::class)->name('product.compare');
-Route::get('/politica-de-privacidad', \App\Livewire\PublicPage::class)->name('privacy')->defaults('slug', 'politica-de-privacidad');
+Route::redirect('/politica-de-privacidad', '/privacidad', 301)->name('privacy');
 Route::get('/privacidad', [\App\Http\Controllers\LegalController::class, 'privacy'])->name('legal.privacy');
 Route::get('/eliminar-cuenta', [\App\Http\Controllers\LegalController::class, 'accountDeletion'])->name('legal.account-deletion');
 Route::get('/descargar-app', [\App\Http\Controllers\AppDownloadController::class, 'index'])->name('app.download');

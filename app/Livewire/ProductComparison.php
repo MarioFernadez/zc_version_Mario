@@ -5,7 +5,6 @@ namespace App\Livewire;
 use Livewire\Component;
 
 use App\Models\Product;
-use Illuminate\Support\Str;
 
 class ProductComparison extends Component
 {
@@ -21,9 +20,7 @@ class ProductComparison extends Component
         
         $match = Product::with(['store.contact', 'store.category', 'store.zone', 'masterProduct'])
             ->where('slug', $slug)
-            ->whereHas('store', function($q) {
-                $q->where('status', 'approved')->where('is_suspended', false);
-            })
+            ->whereHas('store', fn ($q) => $q->active())
             ->first();
             
         if (!$match) abort(404);
@@ -32,9 +29,7 @@ class ProductComparison extends Component
         
         // Fetch sibling offers with the same name OR same master product for comparison
         $offersQuery = Product::with(['store' => fn($q) => $q->with(['contact', 'zone'])])
-            ->whereHas('store', function($q) {
-                $q->where('status', 'approved')->where('is_suspended', false);
-            });
+            ->whereHas('store', fn ($q) => $q->active());
 
         if ($match->master_product_id) {
             $offersQuery->where('master_product_id', $match->master_product_id);
@@ -53,7 +48,7 @@ class ProductComparison extends Component
                 'store_slug' => $p->store->slug,
                 'store_zone' => $p->store->zone->name ?? 'Encarnación',
                 'price' => (int) round((float) $p->price),
-                'whatsapp' => preg_replace('/[^0-9]/', '', $p->store->contact->whatsapp ?? ''),
+                'whatsapp' => $p->store->contact?->whatsapp_clean ?? '',
             ])->toArray();
     }
 

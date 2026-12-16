@@ -29,7 +29,7 @@ class PublicStoreList extends Component
 
     public function render()
     {
-        $query = Store::query()->where('status', 'approved');
+        $query = Store::active();
 
         if ($this->search) {
             $likeOp = \Illuminate\Support\Facades\DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';

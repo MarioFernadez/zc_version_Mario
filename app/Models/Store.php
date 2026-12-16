@@ -79,6 +79,11 @@ class Store extends Model
         return $this->hasMany(Product::class);
     }
 
+    public function scopeActive($query)
+    {
+        return $query->where('status', 'approved')->where('is_suspended', false);
+    }
+
     public function scopeDemo($query)
     {
         return $query->where('is_demo', true);

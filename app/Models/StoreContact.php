@@ -18,4 +18,9 @@ class StoreContact extends Model
     {
         return $this->belongsTo(Store::class);
     }
+
+    public function getWhatsappCleanAttribute(): string
+    {
+        return preg_replace('/[^0-9]/', '', (string) ($this->whatsapp ?? ''));
+    }
 }
