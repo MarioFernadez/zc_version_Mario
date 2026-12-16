@@ -23,7 +23,6 @@ class ProductSyncService
 
         // Pre-cargar mapa de MasterProducts en 1 sola consulta (elimina N+1)
         $mastersByName = MasterProduct::pluck('id', 'name');
-        $now = now();
         $rowsByName = [];
 
         foreach ($lines as $line) {
@@ -46,12 +45,10 @@ class ProductSyncService
             $pricePyg = (int) round((float) ($cols[1] ?: 0));
             $stock = max(0, (int) ($cols[3] ?: 0));
 
-            // Evita productos sin nombre o con precio <= 0 en Guaraníes
             if ($name === '' || $pricePyg <= 0) {
                 continue;
             }
 
-            // Dedup por nombre dentro del mismo CSV (el último valor prevalece)
             $rowsByName[$name] = [
                 'store_id' => $store->id,
                 'name' => $name,
@@ -61,30 +58,38 @@ class ProductSyncService
                 'category' => trim((string) ($cols[2] ?: 'General')) ?: 'General',
                 'stock' => $stock,
                 'description' => trim((string) ($cols[4] ?: '')),
-                'created_at' => $now,
-                'updated_at' => $now,
             ];
         }
 
-        $rows = array_values($rowsByName);
-
-        // Protege contra CSV corrupto o vacío que borraría accidentalmente todo el catálogo
-        if (empty($rows)) {
+        if (empty($rowsByName)) {
             return;
         }
 
-        DB::transaction(function () use ($store, $rows) {
-            foreach (array_chunk($rows, 500) as $chunk) {
-                Product::upsert(
-                    $chunk,
-                    ['store_id', 'name'],
-                    ['slug', 'master_product_id', 'price', 'category', 'stock', 'description', 'updated_at']
-                );
+        DB::transaction(function () use ($store, $rowsByName) {
+            // Cargar existentes agrupados por nombre para actualizar 1 y borrar duplicados viejos
+            $existingByName = Product::where('store_id', $store->id)
+                ->orderBy('id', 'asc')
+                ->get()
+                ->groupBy('name');
+
+            $keepIds = [];
+
+            foreach ($rowsByName as $name => $data) {
+                $matches = $existingByName->get($name);
+
+                if ($matches && $matches->isNotEmpty()) {
+                    $primary = $matches->first();
+                    $primary->update($data);
+                    $keepIds[] = $primary->id;
+                } else {
+                    $created = Product::create($data);
+                    $keepIds[] = $created->id;
+                }
             }
 
-            $validNames = array_column($rows, 'name');
+            // Elimina tanto productos quitados del CSV como cualquier fila duplicada del mismo producto
             Product::where('store_id', $store->id)
-                ->whereNotIn('name', $validNames)
+                ->whereNotIn('id', $keepIds)
                 ->delete();
         });
     }
