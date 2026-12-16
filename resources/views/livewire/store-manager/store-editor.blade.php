@@ -681,18 +681,20 @@
                                                     <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" /></svg>
                                                 </button>
                                             @else
-                                                <div wire:loading wire:target="modalImages.{{ $i }}" class="flex flex-col items-center justify-center gap-1">
-                                                    <div class="animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"></div>
-                                                    <span class="text-[10px] font-bold text-slate-500">Subiendo...</span>
-                                                </div>
-                                                <div wire:loading.remove wire:target="modalImages.{{ $i }}" class="text-center pointer-events-none px-2">
-                                                    <svg class="h-6 w-6 text-slate-400 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
-                                                    <span class="block text-[10px] font-bold text-slate-400 mt-1">Agregar</span>
-                                                </div>
-                                                <input type="file"
-                                                       accept="image/jpeg,image/png,image/webp"
-                                                       wire:model="modalImages.{{ $i }}"
-                                                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
+                                                <label class="w-full h-full flex flex-col items-center justify-center cursor-pointer p-2 text-center">
+                                                    <div wire:loading wire:target="modalImages.{{ $i }}" class="flex flex-col items-center justify-center gap-1">
+                                                        <div class="animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"></div>
+                                                        <span class="text-[10px] font-bold text-slate-500">Subiendo...</span>
+                                                    </div>
+                                                    <div wire:loading.remove wire:target="modalImages.{{ $i }}" class="flex flex-col items-center justify-center">
+                                                        <svg class="h-6 w-6 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                                                        <span class="block text-[10px] font-bold text-slate-500 mt-1">Agregar foto</span>
+                                                    </div>
+                                                    <input type="file"
+                                                           accept="image/*"
+                                                           wire:model.live="modalImages.{{ $i }}"
+                                                           class="sr-only">
+                                                </label>
                                             @endif
                                         </div>
                                     @endfor
@@ -722,20 +724,33 @@
                                     </div>
                                 </div>
 
-                                <div class="space-y-1">
-                                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Categoría</label>
-                                    <input type="text"
-                                           list="product-categories-list"
-                                           wire:model="newProduct.category"
-                                           placeholder="Elige una existente o escribe una nueva (Ej: Calzados, Hogar...)"
-                                           class="w-full px-5 py-3 bg-surface-container-low border-transparent rounded-none font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-on-surface transition-all">
-                                    <datalist id="product-categories-list">
+                                <div class="space-y-2" x-data="{ customCat: false }">
+                                    <div class="flex items-center justify-between">
+                                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Categoría</label>
+                                        <button type="button"
+                                                @click="customCat = !customCat; if (customCat) { $wire.set('newProduct.category', ''); }"
+                                                class="text-[11px] font-bold text-primary hover:underline">
+                                            <span x-show="!customCat">+ Escribir categoría nueva</span>
+                                            <span x-show="customCat" style="display:none;">← Elegir de la lista</span>
+                                        </button>
+                                    </div>
+
+                                    <select x-show="!customCat"
+                                            wire:model="newProduct.category"
+                                            class="w-full px-5 py-3 bg-surface-container-low border-transparent rounded-none font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-on-surface transition-all">
+                                        <option value="">Seleccionar Categoría</option>
                                         @foreach($productCategories as $cat)
-                                            <option value="{{ $cat }}"></option>
+                                            <option value="{{ $cat }}">{{ $cat }}</option>
                                         @endforeach
-                                        <option value="General"></option>
-                                    </datalist>
-                                    <p class="text-[10px] text-slate-400 font-medium">Puedes seleccionar una categoría de la lista o escribir una nueva.</p>
+                                        <option value="General">General</option>
+                                    </select>
+
+                                    <input x-show="customCat"
+                                           style="display:none;"
+                                           type="text"
+                                           wire:model="newProduct.category"
+                                           placeholder="Ej: Calzados, Electrodomésticos, Repuestos..."
+                                           class="w-full px-5 py-3 bg-surface-container-low border border-primary/40 rounded-none font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-primary transition-all">
                                 </div>
 
                                 <div class="space-y-1">
