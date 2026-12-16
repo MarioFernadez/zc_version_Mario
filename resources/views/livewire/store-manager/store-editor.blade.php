@@ -654,33 +654,53 @@
                         </div>
 
                         <div class="space-y-6">
-                            {{-- Multi Image Upload --}}
-                            <div class="space-y-4">
-                                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Fotos del Producto (Límite: {{ $this->store->plan->product_image_limit ?? 1 }})</label>
+                            {{-- Multi Image Upload (con vista previa instantánea, spinner y errores claros) --}}
+                            @php
+                                $imageLimit = $this->store->plan->images_per_product ?? $this->store->plan->product_image_limit ?? 1;
+                                $allImages = $newProduct['image_urls'] ?? [];
+                            @endphp
+                            <div class="space-y-3">
+                                <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">
+                                    Fotos del Producto (Límite: {{ $imageLimit }})
+                                </label>
                                 <div class="grid grid-cols-3 gap-4">
-                                    {{-- Existing/New Images --}}
-                                    @php
-                                        $imageLimit = $this->store->plan->product_image_limit ?? 1;
-                                        $allImages = $newProduct['image_urls'] ?? [];
-                                    @endphp
-                                    
                                     @for($i = 0; $i < $imageLimit; $i++)
-                                        <div class="relative group aspect-square bg-surface-container-low rounded-none border-2 border-dashed border-outline-variant overflow-hidden flex items-center justify-center">
+                                        @php
+                                            $tempFile = $modalImages[$i] ?? null;
+                                            $canPreviewTemp = is_object($tempFile) && method_exists($tempFile, 'temporaryUrl');
+                                        @endphp
+                                        <div class="relative group aspect-square bg-surface-container-low rounded-none border-2 border-dashed border-outline-variant hover:border-primary transition-colors overflow-hidden flex items-center justify-center">
                                             @if(isset($allImages[$i]))
-                                                <img src="{{ $allImages[$i] }}" class="h-full w-full object-contain p-2">
-                                                <button type="button" wire:click="removeImageByIndex({{ $i }})" class="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition shadow-lg">
+                                                <img src="{{ $allImages[$i] }}" alt="Foto producto" class="h-full w-full object-contain p-2">
+                                                <button type="button" wire:click="removeImageByIndex({{ $i }})" title="Quitar imagen" class="absolute top-1.5 right-1.5 bg-red-600 text-white rounded-full p-1 shadow-lg">
+                                                    <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" /></svg>
+                                                </button>
+                                            @elseif($canPreviewTemp)
+                                                <img src="{{ $tempFile->temporaryUrl() }}" alt="Vista previa" class="h-full w-full object-contain p-2">
+                                                <button type="button" wire:click="removeModalImage({{ $i }})" title="Quitar imagen" class="absolute top-1.5 right-1.5 bg-red-600 text-white rounded-full p-1 shadow-lg">
                                                     <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" /></svg>
                                                 </button>
                                             @else
-                                                <div class="text-center">
-                                                    <svg class="h-6 w-6 text-slate-300 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                                                <div wire:loading wire:target="modalImages.{{ $i }}" class="flex flex-col items-center justify-center gap-1">
+                                                    <div class="animate-spin h-5 w-5 border-2 border-primary border-t-transparent rounded-full"></div>
+                                                    <span class="text-[10px] font-bold text-slate-500">Subiendo...</span>
                                                 </div>
-                                                <input type="file" wire:model="modalImages.{{ $i }}" class="absolute inset-0 opacity-0 cursor-pointer">
+                                                <div wire:loading.remove wire:target="modalImages.{{ $i }}" class="text-center pointer-events-none px-2">
+                                                    <svg class="h-6 w-6 text-slate-400 mx-auto" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
+                                                    <span class="block text-[10px] font-bold text-slate-400 mt-1">Agregar</span>
+                                                </div>
+                                                <input type="file"
+                                                       accept="image/jpeg,image/png,image/webp"
+                                                       wire:model="modalImages.{{ $i }}"
+                                                       class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
                                             @endif
                                         </div>
                                     @endfor
                                 </div>
-                                <p class="text-[10px] text-slate-400 font-bold italic">Sube imágenes en formato JPG o PNG (Max. 1MB)</p>
+                                @error('modalImages.*')
+                                    <p class="text-red-600 text-xs font-bold">{{ $message }}</p>
+                                @enderror
+                                <p class="text-[10px] text-slate-400 font-bold italic">Formatos: JPG, PNG o WEBP (Máx. 4MB)</p>
                             </div>
 
                             <div class="space-y-4">

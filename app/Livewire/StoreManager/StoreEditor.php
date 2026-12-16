@@ -415,22 +415,28 @@ class StoreEditor extends Component
 
         $this->validate([
             'newProduct.name' => 'required|string|max:255',
-            'newProduct.price' => 'required|numeric|min:0',
-            'modalImages.*' => 'nullable|image|max:1024',
+            'newProduct.price' => 'required|numeric|min:1',
+            'modalImages.*' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+        ], [
+            'newProduct.name.required' => 'El nombre del producto es obligatorio.',
+            'newProduct.price.required' => 'El precio en Guaraníes es obligatorio.',
+            'newProduct.price.min' => 'El precio debe ser mayor a 0.',
+            'modalImages.*.image' => 'El archivo seleccionado debe ser una imagen válida.',
+            'modalImages.*.mimes' => 'Formatos permitidos: JPG, PNG o WEBP.',
+            'modalImages.*.max' => 'La imagen no puede superar los 4 MB.',
         ]);
 
         if (!empty($this->modalImages)) {
-            $limit = $this->store->plan->product_image_limit ?? 1;
-            
-            // If editing, we might want to clear existing ones if they are uploading new ones?
-            // Actually, I'll just append or handle the first N
-            foreach (array_slice($this->modalImages, 0, $limit) as $file) {
+            $limit = $this->store->plan->images_per_product ?? $this->store->plan->product_image_limit ?? 1;
+            $uploadedFiles = array_values(array_filter($this->modalImages, fn($f) => is_object($f) && method_exists($f, 'store')));
+
+            foreach (array_slice($uploadedFiles, 0, $limit) as $file) {
                 $path = $file->store('products', 'public');
                 $this->newProduct['image_urls'][] = asset('storage/' . $path);
 
                 if ($this->isEditing) {
                     \App\Models\ProductImage::updateOrCreate(
-                        ['store_id' => $this->store->id, 'product_name' => $this->newProduct['name']],
+                        ['store_id' => $this->store->id, 'product_name' => trim($this->newProduct['name'])],
                         ['image_path' => $path]
                     );
                 }
@@ -476,6 +482,11 @@ class StoreEditor extends Component
 
         $this->items[$index]['image_url'] = asset('storage/' . $path);
         unset($this->tempImages[$index]);
+    }
+
+    public function removeModalImage($index)
+    {
+        unset($this->modalImages[$index]);
     }
 
     public function removeImageByIndex($index)
