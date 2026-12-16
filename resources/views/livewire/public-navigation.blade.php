@@ -132,12 +132,12 @@
                     </div>
                 </div>
 
-                {{-- Botón App Android (visible en web, oculto automáticamente dentro de la app Capacitor) --}}
+                {{-- Botón App Android (solo visible en móvil web; oculto en PC y dentro de la app Capacitor) --}}
                 <a href="{{ route('app.download') }}"
                    x-data="{ show: !(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) }"
                    x-show="show"
                    title="Instalar App Android"
-                   class="inline-flex items-center gap-1.5 px-3 py-2.5 bg-inverse-surface text-inverse-on-surface rounded-none border border-inverse-surface font-label text-xs font-semibold hover:bg-primary hover:border-primary transition-colors">
+                   class="inline-flex lg:hidden items-center gap-1.5 px-3 py-2.5 bg-inverse-surface text-inverse-on-surface rounded-none border border-inverse-surface font-label text-xs font-semibold hover:bg-primary hover:border-primary transition-colors">
                     <svg class="h-4 w-4 text-primary-container" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3" />
                     </svg>

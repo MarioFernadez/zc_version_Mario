@@ -17,7 +17,7 @@
     }"
     x-show="visible"
     x-cloak
-    class="bg-surface-container-low border-t border-outline-variant"
+    class="lg:hidden bg-surface-container-low border-t border-outline-variant"
 >
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <div class="bg-surface border border-on-surface p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 relative">
