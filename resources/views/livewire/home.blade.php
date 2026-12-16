@@ -521,63 +521,68 @@
                     </div>
                 </div>
 
-                {{-- Right Column: Vertical Banner (265px) sin texto superpuesto sobre la imagen --}}
+                {{-- Right Column: Vertical Banner en PC (265px) y tarjeta compacta horizontal en móvil --}}
                 <aside class="w-full lg:w-[265px] shrink-0">
-                    <div class="space-y-6">
+                    <div class="space-y-4 lg:space-y-6">
                         @php
                             $adContactHref = $contactWhatsapp
                                 ? 'https://wa.me/' . $contactWhatsapp . '?text=' . urlencode('¡Hola! Quiero consultar planes para anunciar mi comercio en ZonaCompras.')
                                 : route('register');
                             $adIsExternal = (bool) $contactWhatsapp;
                         @endphp
-                        <div class="w-full max-w-[265px] mx-auto bg-inverse-surface rounded-none overflow-hidden border border-inverse-surface group flex flex-col">
+                        <div class="w-full lg:max-w-[265px] mx-auto bg-inverse-surface rounded-none overflow-hidden border border-inverse-surface group">
                             @if($sidebarBanner)
-                                <a href="{{ $sidebarBanner->link ?: $adContactHref }}" {{ ($sidebarBanner->link && $sidebarBanner->link !== '#') || $adIsExternal ? 'target="_blank" rel="noopener noreferrer"' : '' }} class="block">
-                                    <img src="{{ asset('storage/' . $sidebarBanner->image_path) }}" alt="{{ $sidebarBanner->title ?: 'Ofertas de la Semana' }}" loading="lazy" decoding="async" class="w-full h-[460px] object-cover transition duration-700 group-hover:scale-105">
-                                    <div class="p-5 bg-inverse-surface border-t border-white/10">
-                                        <span class="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-secondary-container block mb-1">Publicidad</span>
-                                        <h3 class="font-display text-lg font-bold text-white leading-snug mb-3">{{ $sidebarBanner->title ?: '¿Quieres anunciar aquí?' }}</h3>
-                                        <span class="w-full inline-flex items-center justify-center px-4 py-2.5 bg-primary text-on-primary rounded-none font-label text-xs font-semibold uppercase tracking-wider group-hover:bg-primary-container transition-colors">
+                                <a href="{{ $sidebarBanner->link ?: $adContactHref }}" {{ ($sidebarBanner->link && $sidebarBanner->link !== '#') || $adIsExternal ? 'target="_blank" rel="noopener noreferrer"' : '' }} class="flex flex-row lg:flex-col items-stretch">
+                                    <img src="{{ asset('storage/' . $sidebarBanner->image_path) }}" alt="{{ $sidebarBanner->title ?: 'Ofertas de la Semana' }}" loading="lazy" decoding="async" class="w-28 sm:w-36 lg:w-full h-32 sm:h-36 lg:h-[460px] object-cover shrink-0 transition duration-700 group-hover:scale-105">
+                                    <div class="flex-1 p-3.5 sm:p-4 lg:p-5 bg-inverse-surface lg:border-t border-white/10 flex flex-col justify-center">
+                                        <span class="font-mono text-[9px] lg:text-[10px] font-bold uppercase tracking-[0.2em] text-secondary-container block mb-1">Publicidad</span>
+                                        <h3 class="font-display text-sm sm:text-base lg:text-lg font-bold text-white leading-snug mb-2.5 lg:mb-3 line-clamp-2">{{ $sidebarBanner->title ?: '¿Quieres anunciar aquí?' }}</h3>
+                                        <span class="w-full inline-flex items-center justify-center px-3 lg:px-4 py-2 lg:py-2.5 bg-primary text-on-primary rounded-none font-label text-[11px] lg:text-xs font-semibold uppercase tracking-wider group-hover:bg-primary-container transition-colors">
                                             {{ $sidebarBanner->link && $sidebarBanner->link !== '#' ? 'Ver Más →' : 'Anúnciate aquí →' }}
                                         </span>
                                     </div>
                                 </a>
                             @else
-                                <img src="{{ asset('side_banner_example.png') }}" alt="Publicidad ZonaCompras" loading="lazy" decoding="async" class="w-full h-[460px] object-cover">
-                                <div class="p-5 bg-inverse-surface border-t border-white/10">
-                                    <span class="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-secondary-container block mb-1">Espacio Publicitario</span>
-                                    <h3 class="font-display text-lg font-bold text-white leading-snug mb-3">¿Quieres anunciar tu comercio aquí?</h3>
-                                    <a href="{{ $adContactHref }}" {{ $adIsExternal ? 'target="_blank" rel="noopener noreferrer"' : '' }} class="w-full inline-flex items-center justify-center px-4 py-2.5 bg-primary text-on-primary rounded-none font-label text-xs font-semibold uppercase tracking-wider hover:bg-primary-container transition-colors">
+                                <div class="p-4 lg:p-5 bg-inverse-surface flex flex-col sm:flex-row lg:flex-col sm:items-center lg:items-stretch justify-between gap-3">
+                                    <div>
+                                        <span class="font-mono text-[9px] lg:text-[10px] font-bold uppercase tracking-[0.2em] text-secondary-container block mb-1">Espacio Publicitario</span>
+                                        <h3 class="font-display text-sm sm:text-base lg:text-lg font-bold text-white leading-snug">¿Quieres anunciar tu comercio aquí?</h3>
+                                    </div>
+                                    <a href="{{ $adContactHref }}" {{ $adIsExternal ? 'target="_blank" rel="noopener noreferrer"' : '' }} class="w-full sm:w-auto lg:w-full shrink-0 inline-flex items-center justify-center px-4 py-2 lg:py-2.5 bg-primary text-on-primary rounded-none font-label text-[11px] lg:text-xs font-semibold uppercase tracking-wider hover:bg-primary-container transition-colors">
                                         Consultar Planes →
                                     </a>
                                 </div>
                             @endif
                         </div>
 
-                        {{-- Square Commerce Banners (265x265) --}}
-                        @foreach($squareBanners as $sqBanner)
-                            @php
-                                $sqDefaultLink = $contactWhatsapp
-                                    ? 'https://wa.me/' . $contactWhatsapp . '?text=' . urlencode('¡Hola! Quiero consultar para publicar mi comercio en el espacio publicitario de ZonaCompras.')
-                                    : '#';
-                                $sqHref = ($sqBanner->link && $sqBanner->link !== '#') ? $sqBanner->link : $sqDefaultLink;
-                                $sqExternal = $sqHref !== '#';
-                            @endphp
-                            <div class="relative w-[265px] h-[265px] mx-auto bg-surface-container-low rounded-none overflow-hidden border border-outline-variant hover:border-on-surface transition-colors group">
-                                <a href="{{ $sqHref }}" {{ $sqExternal ? 'target="_blank"' : '' }} class="block w-full h-full relative">
-                                    <img src="{{ asset('storage/' . $sqBanner->image_path) }}" alt="{{ $sqBanner->title ?: 'Publicidad de comercio' }}" class="w-full h-full object-cover transition duration-700 group-hover:scale-105">
-                                    @if($sqBanner->title)
-                                        <div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/90 via-inverse-surface/30 to-transparent flex flex-col justify-end p-5">
-                                            <span class="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-secondary-container mb-1">Espacio Comercial</span>
-                                            <h4 class="font-display text-xl font-bold text-white leading-tight mb-3">{{ $sqBanner->title }}</h4>
-                                            <span class="inline-flex items-center justify-center px-4 py-2 bg-surface text-on-surface rounded-none font-label text-[11px] font-semibold uppercase tracking-wider group-hover:bg-primary group-hover:text-on-primary transition-colors">
-                                                {{ ($sqBanner->link && $sqBanner->link !== '#') ? 'Visitar Comercio' : 'Anunciar mi negocio' }}
-                                            </span>
-                                        </div>
-                                    @endif
-                                </a>
+                        {{-- Square Commerce Banners (2 columnas compactas en móvil, 265x265 en PC) --}}
+                        @if($squareBanners->isNotEmpty())
+                            <div class="grid grid-cols-2 lg:grid-cols-1 gap-3 lg:gap-6">
+                                @foreach($squareBanners as $sqBanner)
+                                    @php
+                                        $sqDefaultLink = $contactWhatsapp
+                                            ? 'https://wa.me/' . $contactWhatsapp . '?text=' . urlencode('¡Hola! Quiero consultar para publicar mi comercio en el espacio publicitario de ZonaCompras.')
+                                            : '#';
+                                        $sqHref = ($sqBanner->link && $sqBanner->link !== '#') ? $sqBanner->link : $sqDefaultLink;
+                                        $sqExternal = $sqHref !== '#';
+                                    @endphp
+                                    <div class="relative aspect-square w-full lg:w-[265px] lg:h-[265px] mx-auto bg-surface-container-low rounded-none overflow-hidden border border-outline-variant hover:border-on-surface transition-colors group">
+                                        <a href="{{ $sqHref }}" {{ $sqExternal ? 'target="_blank"' : '' }} class="block w-full h-full relative">
+                                            <img src="{{ asset('storage/' . $sqBanner->image_path) }}" alt="{{ $sqBanner->title ?: 'Publicidad de comercio' }}" class="w-full h-full object-cover transition duration-700 group-hover:scale-105">
+                                            @if($sqBanner->title)
+                                                <div class="absolute inset-0 bg-gradient-to-t from-inverse-surface/90 via-inverse-surface/30 to-transparent flex flex-col justify-end p-3 lg:p-5">
+                                                    <span class="font-mono text-[9px] lg:text-[10px] font-bold uppercase tracking-[0.2em] text-secondary-container mb-0.5 lg:mb-1">Espacio Comercial</span>
+                                                    <h4 class="font-display text-sm lg:text-xl font-bold text-white leading-tight mb-2 lg:mb-3 line-clamp-2">{{ $sqBanner->title }}</h4>
+                                                    <span class="inline-flex items-center justify-center px-2.5 lg:px-4 py-1.5 lg:py-2 bg-surface text-on-surface rounded-none font-label text-[10px] lg:text-[11px] font-semibold uppercase tracking-wider group-hover:bg-primary group-hover:text-on-primary transition-colors">
+                                                        {{ ($sqBanner->link && $sqBanner->link !== '#') ? 'Visitar Comercio' : 'Anunciar mi negocio' }}
+                                                    </span>
+                                                </div>
+                                            @endif
+                                        </a>
+                                    </div>
+                                @endforeach
                             </div>
-                        @endforeach
+                        @endif
                     </div>
                 </aside>
             </div>
