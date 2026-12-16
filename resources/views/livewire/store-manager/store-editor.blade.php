@@ -667,7 +667,18 @@
                                     @for($i = 0; $i < $imageLimit; $i++)
                                         @php
                                             $tempFile = $modalImages[$i] ?? null;
-                                            $canPreviewTemp = is_object($tempFile) && method_exists($tempFile, 'temporaryUrl');
+                                            $hasTempFile = is_object($tempFile) && method_exists($tempFile, 'getMimeType');
+                                            $tempPreviewSrc = null;
+                                            if ($hasTempFile) {
+                                                try {
+                                                    $rawBytes = @file_get_contents($tempFile->getRealPath());
+                                                    if ($rawBytes !== false && strlen($rawBytes) <= 4194304) {
+                                                        $tempPreviewSrc = 'data:' . $tempFile->getMimeType() . ';base64,' . base64_encode($rawBytes);
+                                                    }
+                                                } catch (\Throwable $e) {
+                                                    $tempPreviewSrc = null;
+                                                }
+                                            }
                                         @endphp
                                         <div class="relative group aspect-square bg-surface-container-low rounded-none border-2 border-dashed border-outline-variant hover:border-primary transition-colors overflow-hidden flex items-center justify-center">
                                             @if(isset($allImages[$i]))
@@ -675,8 +686,8 @@
                                                 <button type="button" wire:click="removeImageByIndex({{ $i }})" title="Quitar imagen" class="absolute top-1.5 right-1.5 bg-red-600 text-white rounded-full p-1 shadow-lg">
                                                     <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" /></svg>
                                                 </button>
-                                            @elseif($canPreviewTemp)
-                                                <img src="{{ $tempFile->temporaryUrl() }}" alt="Vista previa" class="h-full w-full object-contain p-2">
+                                            @elseif($tempPreviewSrc)
+                                                <img src="{{ $tempPreviewSrc }}" alt="Vista previa" class="h-full w-full object-contain p-2">
                                                 <button type="button" wire:click="removeModalImage({{ $i }})" title="Quitar imagen" class="absolute top-1.5 right-1.5 bg-red-600 text-white rounded-full p-1 shadow-lg">
                                                     <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" /></svg>
                                                 </button>
@@ -724,33 +735,65 @@
                                     </div>
                                 </div>
 
-                                <div class="space-y-2" x-data="{ customCat: false }">
-                                    <div class="flex items-center justify-between">
-                                        <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Categoría</label>
+                                {{-- Selector único inteligente de Categoría (busca o crea en 1 solo campo, igual en PC y Android) --}}
+                                <div class="space-y-1 relative"
+                                     x-data="{
+                                        open: false,
+                                        query: @entangle('newProduct.category'),
+                                        options: @js(array_values(array_unique(array_merge($productCategories->toArray(), ['General'])))),
+                                        get filtered() {
+                                            const q = (this.query || '').trim().toLowerCase();
+                                            if (!q) return this.options;
+                                            return this.options.filter(o => o.toLowerCase().includes(q));
+                                        },
+                                        get exactMatch() {
+                                            const q = (this.query || '').trim().toLowerCase();
+                                            return !q || this.options.some(o => o.toLowerCase() === q);
+                                        },
+                                        pick(val) {
+                                            this.query = val;
+                                            this.open = false;
+                                        }
+                                     }"
+                                     @click.away="open = false">
+                                    <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest block">Categoría</label>
+                                    <div class="relative">
+                                        <input type="text"
+                                               x-model="query"
+                                               @focus="open = true"
+                                               @input="open = true"
+                                               autocomplete="off"
+                                               placeholder="Buscar o escribir categoría (Ej: Celulares, Calzados...)"
+                                               class="w-full px-5 pr-10 py-3 bg-surface-container-low border-transparent rounded-none font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-on-surface transition-all">
                                         <button type="button"
-                                                @click="customCat = !customCat; if (customCat) { $wire.set('newProduct.category', ''); }"
-                                                class="text-[11px] font-bold text-primary hover:underline">
-                                            <span x-show="!customCat">+ Escribir categoría nueva</span>
-                                            <span x-show="customCat" style="display:none;">← Elegir de la lista</span>
+                                                @click="open = !open"
+                                                aria-label="Desplegar categorías"
+                                                class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-700">
+                                            <svg class="h-4 w-4 transition-transform" :class="open ? 'rotate-180' : ''" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                                            </svg>
                                         </button>
                                     </div>
 
-                                    <select x-show="!customCat"
-                                            wire:model="newProduct.category"
-                                            class="w-full px-5 py-3 bg-surface-container-low border-transparent rounded-none font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-on-surface transition-all">
-                                        <option value="">Seleccionar Categoría</option>
-                                        @foreach($productCategories as $cat)
-                                            <option value="{{ $cat }}">{{ $cat }}</option>
-                                        @endforeach
-                                        <option value="General">General</option>
-                                    </select>
-
-                                    <input x-show="customCat"
-                                           style="display:none;"
-                                           type="text"
-                                           wire:model="newProduct.category"
-                                           placeholder="Ej: Calzados, Electrodomésticos, Repuestos..."
-                                           class="w-full px-5 py-3 bg-surface-container-low border border-primary/40 rounded-none font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-primary transition-all">
+                                    <div x-show="open"
+                                         x-cloak
+                                         class="absolute left-0 right-0 mt-1 bg-white border border-on-surface shadow-xl z-30 max-h-48 overflow-y-auto">
+                                        <template x-for="opt in filtered" :key="opt">
+                                            <button type="button"
+                                                    @click="pick(opt)"
+                                                    class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-surface-container-low hover:text-primary transition-colors border-b border-slate-100 last:border-b-0 flex items-center justify-between">
+                                                <span x-text="opt"></span>
+                                                <span x-show="(query || '').toLowerCase() === opt.toLowerCase()" class="text-xs text-primary font-bold">✓</span>
+                                            </button>
+                                        </template>
+                                        <template x-if="!exactMatch && (query || '').trim().length > 0">
+                                            <button type="button"
+                                                    @click="pick(query.trim())"
+                                                    class="w-full text-left px-4 py-2.5 text-sm font-bold text-primary bg-red-50/60 hover:bg-red-50 transition-colors">
+                                                + Usar nueva categoría: "<span x-text="query.trim()"></span>"
+                                            </button>
+                                        </template>
+                                    </div>
                                 </div>
 
                                 <div class="space-y-1">
