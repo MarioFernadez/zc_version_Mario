@@ -1,38 +1,38 @@
 <div class="min-h-screen bg-surface text-on-surface">
-    {{-- Header --}}
-    <div class="border-b border-outline-variant bg-surface py-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div class="flex flex-col gap-2">
-                <nav class="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-on-surface-variant">
+    {{-- Header compacto en móvil --}}
+    <div class="border-b border-outline-variant bg-surface py-5 sm:py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-2 sm:gap-4">
+            <div class="flex flex-col gap-1 sm:gap-2">
+                <nav class="flex items-center gap-2 font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-on-surface-variant">
                     <a href="{{ route('home') }}" class="hover:text-primary transition-colors">Inicio</a>
                     <span class="text-outline">/</span>
                     <span class="text-on-surface font-bold">Mis Favoritos</span>
                 </nav>
-                <h1 class="font-display text-3xl md:text-5xl font-bold text-on-surface tracking-tight">Mis Favoritos</h1>
-                <p class="font-body text-base text-on-surface-variant">Productos que guardaste para comparar o consultar después.</p>
+                <h1 class="font-display text-2xl sm:text-3xl md:text-5xl font-bold text-on-surface tracking-tight">Mis Favoritos</h1>
+                <p class="font-body text-xs sm:text-base text-on-surface-variant">Productos que guardaste para comparar o consultar después.</p>
             </div>
-            <a href="{{ route('home') }}" class="font-label text-xs font-semibold text-on-surface hover:text-primary underline underline-offset-4">
+            <a href="{{ route('home') }}" class="hidden sm:inline-block font-label text-xs font-semibold text-on-surface hover:text-primary underline underline-offset-4">
                 ← Seguir explorando
             </a>
         </div>
     </div>
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         @if(empty($products) || count($products) === 0)
-            <div class="flex flex-col items-center justify-center py-24 bg-surface-container-low border border-outline-variant px-6 text-center">
-                <div class="h-16 w-16 bg-surface border border-outline-variant flex items-center justify-center text-primary mb-6">
-                    <svg class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <div class="flex flex-col items-center justify-center py-12 sm:py-20 bg-surface-container-low border border-outline-variant px-6 text-center">
+                <div class="h-14 w-14 bg-surface border border-outline-variant flex items-center justify-center text-primary mb-4">
+                    <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
                     </svg>
                 </div>
-                <h3 class="font-headline text-2xl font-bold text-on-surface mb-2">Aún no tienes favoritos</h3>
-                <p class="font-body text-sm text-on-surface-variant max-w-sm mb-8">Explora el directorio y haz clic en el corazón de cualquier producto para guardarlo aquí.</p>
-                <a href="{{ route('home') }}" class="inline-flex items-center justify-center px-7 py-3 bg-primary text-on-primary rounded-none font-label text-xs font-semibold uppercase tracking-wider hover:bg-primary-container transition-colors">
+                <h3 class="font-headline text-xl sm:text-2xl font-bold text-on-surface mb-2">Aún no tienes favoritos</h3>
+                <p class="font-body text-xs sm:text-sm text-on-surface-variant max-w-sm mb-6">Explora el directorio y toca el corazón de cualquier producto para guardarlo aquí.</p>
+                <a href="{{ route('home') }}" class="inline-flex items-center justify-center px-6 py-3 bg-primary text-on-primary rounded-none font-label text-xs font-semibold uppercase tracking-wider hover:bg-primary-container transition-colors">
                     Explorar el Mercado →
                 </a>
             </div>
         @else
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 items-stretch">
                 @foreach($products as $product)
                     <article wire:key="wishlist-pro-{{ $product->id }}" wire:click="openProduct({{ $product->id }})" class="h-full bg-surface border border-outline-variant rounded-none flex flex-col justify-between hover:border-on-surface transition-colors group cursor-pointer">
                         <div>

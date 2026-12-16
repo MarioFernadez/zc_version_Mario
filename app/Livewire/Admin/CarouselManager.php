@@ -69,6 +69,7 @@ class CarouselManager extends Component
             session()->flash('message', 'Slide creado.');
         }
 
+        \Illuminate\Support\Facades\Cache::forget('home_active_slides');
         $this->resetFields();
         $this->loadSlides();
     }
@@ -89,6 +90,7 @@ class CarouselManager extends Component
     public function delete($id)
     {
         CarouselSlide::find($id)->delete();
+        \Illuminate\Support\Facades\Cache::forget('home_active_slides');
         $this->loadSlides();
         session()->flash('message', 'Slide eliminado.');
     }

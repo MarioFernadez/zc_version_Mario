@@ -23,7 +23,7 @@
              @touchend.passive="handleTouchEnd($event)"
              x-init="setInterval(() => next(), 8000)">
 
-        <div class="relative w-full h-[380px] md:h-[420px] lg:h-[460px] overflow-hidden bg-inverse-surface">
+        <div class="relative w-full h-[210px] sm:h-[340px] md:h-[420px] lg:h-[460px] overflow-hidden bg-inverse-surface">
             <template x-for="(slide, index) in slides" :key="slide.id">
                 <div x-show="activeSlide === index"
                      x-transition:enter="transition ease-out duration-700"
@@ -38,11 +38,11 @@
                         <div class="absolute inset-0 bg-gradient-to-r from-inverse-surface/75 via-inverse-surface/35 to-transparent flex items-center">
                             <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
                                 <div class="max-w-2xl text-left">
-                                    <h2 x-show="slide.title" x-text="slide.title" class="font-display text-3xl md:text-5xl lg:text-6xl font-bold text-white mb-4 leading-tight tracking-tight"></h2>
-                                    <p x-show="slide.desc" x-text="slide.desc" class="font-body text-base md:text-xl text-white/85 mb-8 max-w-lg"></p>
+                                    <h2 x-show="slide.title" x-text="slide.title" class="font-display text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-2 sm:mb-4 leading-tight tracking-tight drop-shadow"></h2>
+                                    <p x-show="slide.desc" x-text="slide.desc" class="font-body text-xs sm:text-base md:text-xl text-white/90 mb-4 sm:mb-8 max-w-lg drop-shadow"></p>
 
                                     <div x-show="slide.link">
-                                        <a :href="slide.link" target="_blank" class="inline-flex items-center justify-center gap-2 px-7 py-3 bg-primary text-on-primary rounded-none border border-primary font-label text-sm font-semibold hover:bg-primary-container transition-colors">
+                                        <a :href="slide.link" target="_blank" class="inline-flex items-center justify-center gap-2 px-5 py-2 sm:px-7 sm:py-3 bg-primary text-on-primary rounded-none border border-primary font-label text-xs sm:text-sm font-semibold hover:bg-primary-container transition-colors">
                                             <span>Ver Más</span>
                                             <span>→</span>
                                         </a>
@@ -54,11 +54,11 @@
                 </div>
             </template>
 
-            {{-- Square Editorial Arrows (visibles en móvil y en hover en escritorio) --}}
-            <button @click="prev()" aria-label="Anterior" class="absolute left-3 sm:left-8 top-1/2 -translate-y-1/2 bg-inverse-surface/65 hover:bg-primary w-10 h-10 rounded-none border border-white/20 flex items-center justify-center text-white transition-all opacity-80 sm:opacity-0 sm:group-hover:opacity-100 z-20">
+            {{-- Square Editorial Arrows (solo escritorio; en móvil se desliza con el dedo sin tapar el banner) --}}
+            <button @click="prev()" aria-label="Anterior" class="hidden sm:flex absolute left-8 top-1/2 -translate-y-1/2 bg-inverse-surface/65 hover:bg-primary w-10 h-10 rounded-none border border-white/20 items-center justify-center text-white transition-all opacity-0 group-hover:opacity-100 z-20">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
             </button>
-            <button @click="next()" aria-label="Siguiente" class="absolute right-3 sm:right-8 top-1/2 -translate-y-1/2 bg-inverse-surface/65 hover:bg-primary w-10 h-10 rounded-none border border-white/20 flex items-center justify-center text-white transition-all opacity-80 sm:opacity-0 sm:group-hover:opacity-100 z-20">
+            <button @click="next()" aria-label="Siguiente" class="hidden sm:flex absolute right-8 top-1/2 -translate-y-1/2 bg-inverse-surface/65 hover:bg-primary w-10 h-10 rounded-none border border-white/20 items-center justify-center text-white transition-all opacity-0 group-hover:opacity-100 z-20">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
             </button>
 
@@ -93,13 +93,13 @@
             <div class="bg-inverse-surface text-inverse-on-surface border-l-4 border-primary p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="space-y-1.5 max-w-xl">
                     <span class="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-primary-container block">
-                        Encarnación · Itapúa · Paraguay
+                        {{ $globalSettings['hero_kicker'] ?? 'Encarnación · Itapúa · Paraguay' }}
                     </span>
                     <h1 class="font-display text-xl sm:text-3xl font-bold text-white leading-tight tracking-tight">
-                        Compara precios reales en Guaraníes al instante
+                        {{ $globalSettings['hero_title'] ?? 'Compara precios reales en Guaraníes al instante' }}
                     </h1>
                     <p class="font-body text-xs sm:text-sm text-surface-container-highest/90">
-                        Encuentra productos en comercios verificados y consulta disponibilidad directo por WhatsApp.
+                        {{ $globalSettings['hero_subtitle'] ?? 'Encuentra productos en comercios verificados y consulta disponibilidad directo por WhatsApp.' }}
                     </p>
                 </div>
                 <div class="flex items-center gap-3 shrink-0">

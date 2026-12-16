@@ -32,8 +32,11 @@ class SettingsManager extends Component
             'facebook_url' => 'https://facebook.com/zonacompras',
             'instagram_url' => 'https://instagram.com/zonacompras',
             'tiktok_url' => 'https://tiktok.com/@zonacompras',
-            'top_message_text' => 'Xiaomi Announces Recall of Xiaomi 33W Power Bank 20000mAh (Integrated Cable)',
+            'top_message_text' => 'LLEVANDO EL COMERCIO Y TURISMO DE ENCARNACIÓN AL MUNDO DIGITAL. UNITE YA, ES GRATIS!',
             'top_message_active' => 'on',
+            'hero_kicker' => 'Encarnación · Itapúa · Paraguay',
+            'hero_title' => 'Compara precios reales en Guaraníes al instante',
+            'hero_subtitle' => 'Encuentra productos en comercios verificados y consulta disponibilidad directo por WhatsApp.',
         ];
 
         foreach ($defaultSettings as $key => $defaultValue) {

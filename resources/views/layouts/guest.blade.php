@@ -93,6 +93,16 @@
 
         @livewireScripts
         <script>
+            // Respaldo de margen superior en Android Edge-to-Edge si WebView reporta safe-area-inset-top = 0px
+            (function () {
+                if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+                    const topInset = parseFloat(getComputedStyle(document.body).paddingTop) || 0;
+                    if (topInset < 16) {
+                        document.body.style.paddingTop = '28px';
+                    }
+                }
+            })();
+
             // Garantiza que enlaces externos (WhatsApp, Google Maps, pasarelas) salgan del WebView en Capacitor/Android
             document.addEventListener('click', function (event) {
                 const anchor = event.target.closest('a[href]');

@@ -1,49 +1,54 @@
 <div class="min-h-screen bg-surface text-on-surface">
-    {{-- Editorial Header --}}
-    <div class="bg-surface border-b border-outline-variant py-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div class="flex flex-col gap-2">
-                <div class="flex items-center gap-2">
-                    <span class="inline-block w-2 h-2 bg-primary"></span>
-                    <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">ENCARNACIÓN, PARAGUAY · DIRECTORIO COMERCIAL</span>
+    {{-- Editorial Header (compacto en móvil para ver tiendas sin hacer scroll) --}}
+    <div class="bg-surface border-b border-outline-variant py-5 sm:py-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-6">
+            <div class="flex flex-col gap-1 sm:gap-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="inline-block w-2 h-2 bg-primary"></span>
+                        <span class="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-on-surface-variant">DIRECTORIO COMERCIAL</span>
+                    </div>
+                    <span class="md:hidden font-mono text-[11px] font-bold text-on-surface bg-surface-container-low border border-outline-variant px-2 py-0.5 tabular-nums">
+                        {{ $stores->total() }} {{ $stores->total() === 1 ? 'tienda' : 'tiendas' }}
+                    </span>
                 </div>
-                <h1 class="font-display text-3xl md:text-5xl font-bold tracking-tight text-on-surface">
+                <h1 class="font-display text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight text-on-surface">
                     Directorio de <span class="text-primary">Tiendas</span>
                 </h1>
-                <p class="font-body text-base text-on-surface-variant max-w-2xl">
+                <p class="hidden sm:block font-body text-sm sm:text-base text-on-surface-variant max-w-2xl">
                     Explora los comercios de Encarnación clasificados por categoría y zona. Compará precios y contactá directo por WhatsApp.
                 </p>
             </div>
-            <div class="font-mono text-xs uppercase tracking-wider text-on-surface-variant border-t md:border-t-0 md:border-l border-outline-variant pt-4 md:pt-0 md:pl-6 shrink-0">
+            <div class="hidden md:block font-mono text-xs uppercase tracking-wider text-on-surface-variant md:border-l border-outline-variant md:pl-6 shrink-0">
                 <span class="font-display text-2xl font-bold text-on-surface block tabular-nums">{{ $stores->total() }}</span>
                 <span>{{ $stores->total() === 1 ? 'Comercio encontrado' : 'Comercios encontrados' }}</span>
             </div>
         </div>
     </div>
 
-    {{-- Clean Editorial Filter Bar --}}
+    {{-- Clean Editorial Filter Bar (Categoría y Zona en 2 columnas en móvil) --}}
     <div class="bg-surface-container-low border-b border-outline-variant">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
-            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-                <div class="md:col-span-6 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 sm:py-5">
+            <div class="grid grid-cols-2 md:grid-cols-12 gap-2.5 sm:gap-3">
+                <div class="col-span-2 md:col-span-6 relative">
                     <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-on-surface-variant">
                         <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
                     </div>
-                    <input wire:model.live.debounce.300ms="search" type="text" placeholder="Buscar tienda por nombre..." class="block w-full pl-10 pr-4 py-2.5 bg-surface border border-outline-variant rounded-none text-sm font-body text-on-surface placeholder:text-outline focus:border-on-surface focus:ring-0 transition-colors">
+                    <input wire:model.live.debounce.300ms="search" type="text" placeholder="Buscar tienda por nombre..." class="block w-full pl-10 pr-4 py-2 sm:py-2.5 bg-surface border border-outline-variant rounded-none text-xs sm:text-sm font-body text-on-surface placeholder:text-outline focus:border-on-surface focus:ring-0 transition-colors">
                 </div>
 
-                <div class="md:col-span-3">
-                    <select wire:model.live="category_id" class="w-full bg-surface border border-outline-variant rounded-none py-2.5 px-3.5 text-sm font-body text-on-surface focus:border-on-surface focus:ring-0 transition-colors">
-                        <option value="">Todas las Categorías</option>
+                <div class="col-span-1 md:col-span-3">
+                    <select wire:model.live="category_id" class="w-full bg-surface border border-outline-variant rounded-none py-2 sm:py-2.5 px-2.5 sm:px-3.5 text-xs sm:text-sm font-body text-on-surface focus:border-on-surface focus:ring-0 transition-colors">
+                        <option value="">Categorías</option>
                         @foreach($categories as $cat)
-                            <option value="{{ $cat->id }}">{{ $cat->icon ? $cat->icon . ' ' : '' }}{{ $cat->name }}</option>
+                            <option value="{{ $cat->id }}">{{ $cat->name }}</option>
                         @endforeach
                     </select>
                 </div>
 
-                <div class="md:col-span-3">
-                    <select wire:model.live="zone_id" class="w-full bg-surface border border-outline-variant rounded-none py-2.5 px-3.5 text-sm font-body text-on-surface focus:border-on-surface focus:ring-0 transition-colors">
-                        <option value="">Todas las Zonas</option>
+                <div class="col-span-1 md:col-span-3">
+                    <select wire:model.live="zone_id" class="w-full bg-surface border border-outline-variant rounded-none py-2 sm:py-2.5 px-2.5 sm:px-3.5 text-xs sm:text-sm font-body text-on-surface focus:border-on-surface focus:ring-0 transition-colors">
+                        <option value="">Zonas</option>
                         @foreach($zones as $zone)
                             <option value="{{ $zone->id }}">{{ $zone->name }}</option>
                         @endforeach
@@ -63,7 +68,7 @@
     </div>
 
     {{-- Main Content --}}
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         @if($stores->count() > 0)
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
                 @foreach($stores as $store)
