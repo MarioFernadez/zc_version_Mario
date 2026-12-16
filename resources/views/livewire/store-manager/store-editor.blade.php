@@ -724,13 +724,18 @@
 
                                 <div class="space-y-1">
                                     <label class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Categoría</label>
-                                    <select wire:model="newProduct.category" class="w-full px-5 py-3 bg-surface-container-low border-transparent rounded-none font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-on-surface transition-all">
-                                        <option value="">Seleccionar Categoría</option>
+                                    <input type="text"
+                                           list="product-categories-list"
+                                           wire:model="newProduct.category"
+                                           placeholder="Elige una existente o escribe una nueva (Ej: Calzados, Hogar...)"
+                                           class="w-full px-5 py-3 bg-surface-container-low border-transparent rounded-none font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-on-surface transition-all">
+                                    <datalist id="product-categories-list">
                                         @foreach($productCategories as $cat)
-                                            <option value="{{ $cat }}">{{ $cat }}</option>
+                                            <option value="{{ $cat }}"></option>
                                         @endforeach
-                                        <option value="OTROS">OTROS (General)</option>
-                                    </select>
+                                        <option value="General"></option>
+                                    </datalist>
+                                    <p class="text-[10px] text-slate-400 font-medium">Puedes seleccionar una categoría de la lista o escribir una nueva.</p>
                                 </div>
 
                                 <div class="space-y-1">

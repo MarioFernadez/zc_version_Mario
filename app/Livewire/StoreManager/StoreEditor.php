@@ -443,6 +443,10 @@ class StoreEditor extends Component
             }
         }
 
+        $this->newProduct['name'] = trim((string) ($this->newProduct['name'] ?? ''));
+        $rawCategory = trim((string) ($this->newProduct['category'] ?? ''));
+        $this->newProduct['category'] = $rawCategory !== '' ? \Illuminate\Support\Str::ucfirst($rawCategory) : 'General';
+
         if ($this->editingProductIndex !== null) {
             $this->items[$this->editingProductIndex] = $this->newProduct;
         } else {
