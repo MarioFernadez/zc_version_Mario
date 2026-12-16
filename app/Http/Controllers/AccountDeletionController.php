@@ -26,6 +26,12 @@ class AccountDeletionController extends Controller
 
         $user = $request->user();
 
+        // Cerrar sesión ANTES de eliminar al usuario para evitar que logout()->cycleRememberToken()
+        // vuelva a guardar/re-insertar el modelo eliminado en la tabla users.
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
         DB::transaction(function () use ($user) {
             // 1. Revocar todos los tokens API (Sanctum / App móvil)
             if (method_exists($user, 'tokens')) {
@@ -65,11 +71,6 @@ class AccountDeletionController extends Controller
             // 6. Eliminar definitivamente el registro del usuario (cascade elimina tiendas y datos asociados)
             $user->delete();
         });
-
-        Auth::guard('web')->logout();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
 
         return redirect()
             ->route('home')
