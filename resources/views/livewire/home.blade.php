@@ -501,7 +501,7 @@
                                        rel="noopener noreferrer"
                                        onclick="event.stopPropagation()"
                                        aria-label="Consultar por WhatsApp"
-                                       class="inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-3 bg-secondary text-on-secondary rounded-none font-label text-[11px] sm:text-xs font-semibold hover:bg-on-secondary-container transition-colors shrink-0">
+                                       class="inline-flex items-center gap-1 px-2.5 py-1.5 sm:px-3 bg-secondary text-on-secondary rounded-lg sm:rounded-none font-label text-[11px] sm:text-xs font-semibold hover:bg-on-secondary-container transition-colors shrink-0">
                                         <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.246 2.248 3.484 5.232 3.481 8.412-.003 6.557-5.338 11.892-11.893 11.892-1.997-.001-3.951-.5-5.688-1.448l-6.306 1.656zm6.29-4.143c1.589.943 3.197 1.441 4.747 1.441 5.383 0 9.765-4.382 9.767-9.764.001-2.607-1.011-5.059-2.846-6.895s-4.288-2.848-6.891-2.848c-5.385 0-9.767 4.382-9.767 9.764-.001 1.836.486 3.515 1.407 5.034l-.949 3.468 3.579-.94z" /></svg>
                                         <span class="hidden sm:inline">WhatsApp</span>
                                     </a>
@@ -537,7 +537,7 @@
                                 : route('register');
                             $adIsExternal = (bool) $contactWhatsapp;
                         @endphp
-                        <div class="w-full lg:max-w-[265px] mx-auto bg-inverse-surface rounded-none overflow-hidden border border-inverse-surface group">
+                        <div class="w-full lg:max-w-[265px] mx-auto bg-inverse-surface rounded-xl sm:rounded-none overflow-hidden border border-inverse-surface group">
                             @if($sidebarBanner)
                                 <a href="{{ $sidebarBanner->link ?: $adContactHref }}" {{ ($sidebarBanner->link && $sidebarBanner->link !== '#') || $adIsExternal ? 'target="_blank" rel="noopener noreferrer"' : '' }} class="flex flex-row lg:flex-col items-stretch">
                                     <img src="{{ asset('storage/' . $sidebarBanner->image_path) }}" alt="{{ $sidebarBanner->title ?: 'Ofertas de la Semana' }}" loading="lazy" decoding="async" class="w-28 sm:w-36 lg:w-full h-32 sm:h-36 lg:h-[460px] object-cover shrink-0 transition duration-700 group-hover:scale-105">
@@ -573,7 +573,7 @@
                                         $sqHref = ($sqBanner->link && $sqBanner->link !== '#') ? $sqBanner->link : $sqDefaultLink;
                                         $sqExternal = $sqHref !== '#';
                                     @endphp
-                                    <div class="relative aspect-square w-full lg:w-[265px] lg:h-[265px] mx-auto bg-surface-container-low rounded-none overflow-hidden border border-outline-variant hover:border-on-surface transition-colors group">
+                                    <div class="relative aspect-square w-full lg:w-[265px] lg:h-[265px] mx-auto bg-surface-container-low rounded-xl sm:rounded-none overflow-hidden border border-outline-variant hover:border-on-surface transition-colors group">
                                         <a href="{{ $sqHref }}" {{ $sqExternal ? 'target="_blank"' : '' }} class="block w-full h-full relative">
                                             <img src="{{ asset('storage/' . $sqBanner->image_path) }}" alt="{{ $sqBanner->title ?: 'Publicidad de comercio' }}" class="w-full h-full object-cover transition duration-700 group-hover:scale-105">
                                             @if($sqBanner->title)
