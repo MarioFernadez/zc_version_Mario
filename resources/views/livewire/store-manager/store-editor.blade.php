@@ -642,7 +642,7 @@
 
                 <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
 
-                <div class="inline-block align-bottom bg-white rounded-none text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-xl sm:w-full animate-in zoom-in-95 duration-200">
+                <div class="inline-block align-bottom bg-white rounded-none text-left overflow-visible shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-xl sm:w-full animate-in zoom-in-95 duration-200">
                     <div class="p-8 md:p-10">
                         <div class="flex items-center justify-between mb-8">
                             <h3 class="text-2xl font-black text-slate-900 tracking-tight" id="modal-title">
@@ -803,21 +803,27 @@
 
                                     <div x-show="open"
                                          x-cloak
-                                         class="absolute left-0 right-0 mt-1 bg-white border border-on-surface shadow-xl z-30 max-h-48 overflow-y-auto">
-                                        <template x-for="opt in filtered" :key="opt">
-                                            <button type="button"
-                                                    @click="pick(opt)"
-                                                    class="w-full text-left px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-surface-container-low hover:text-primary transition-colors border-b border-slate-100 last:border-b-0 flex items-center justify-between">
-                                                <span x-text="opt"></span>
-                                                <span x-show="(query || '').toLowerCase() === opt.toLowerCase()" class="text-xs text-primary font-bold">✓</span>
-                                            </button>
-                                        </template>
+                                         class="absolute left-0 right-0 mt-1.5 bg-white border border-outline-variant shadow-xl z-40">
+                                        <div class="p-2 max-h-44 overflow-y-auto grid grid-cols-2 gap-1.5">
+                                            <template x-for="opt in filtered" :key="opt">
+                                                <button type="button"
+                                                        @click="pick(opt)"
+                                                        :class="(query || '').toLowerCase() === opt.toLowerCase() ? 'bg-on-surface text-surface border-on-surface' : 'bg-surface-container-low/70 text-slate-700 border-transparent hover:border-outline-variant hover:bg-surface-container-low'"
+                                                        class="w-full text-left px-3 py-2 text-xs font-semibold border transition-colors flex items-center justify-between gap-2">
+                                                    <span class="truncate" x-text="opt"></span>
+                                                    <span x-show="(query || '').toLowerCase() === opt.toLowerCase()" class="text-[11px] font-bold shrink-0">✓</span>
+                                                </button>
+                                            </template>
+                                        </div>
                                         <template x-if="!exactMatch && (query || '').trim().length > 0">
-                                            <button type="button"
-                                                    @click="pick(query.trim())"
-                                                    class="w-full text-left px-4 py-2.5 text-sm font-bold text-primary bg-red-50/60 hover:bg-red-50 transition-colors">
-                                                + Usar nueva categoría: "<span x-text="query.trim()"></span>"
-                                            </button>
+                                            <div class="border-t border-outline-variant p-1.5 bg-surface-container-low/50">
+                                                <button type="button"
+                                                        @click="pick(query.trim())"
+                                                        class="w-full text-left px-3 py-2 text-xs font-bold text-primary hover:bg-red-50 transition-colors flex items-center gap-1.5">
+                                                    <span>+ Crear nueva categoría:</span>
+                                                    <span class="underline" x-text="query.trim()"></span>
+                                                </button>
+                                            </div>
                                         </template>
                                     </div>
                                 </div>
