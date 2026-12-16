@@ -5,7 +5,7 @@
     @if(!$search)
     {{-- Main Carousel Section --}}
     @if($slides->isNotEmpty())
-    <section class="w-full relative group border-b border-outline-variant"
+    <section class="w-full relative group sm:border-b border-outline-variant bg-surface px-3 pt-3 pb-1 sm:p-0"
              x-data="{
                 activeSlide: 0,
                 touchStartX: 0,
@@ -23,7 +23,7 @@
              @touchend.passive="handleTouchEnd($event)"
              x-init="setInterval(() => next(), 8000)">
 
-        <div class="relative w-full h-[210px] sm:h-[340px] md:h-[420px] lg:h-[460px] overflow-hidden bg-inverse-surface">
+        <div class="relative w-full h-[126px] sm:h-[340px] md:h-[420px] lg:h-[460px] rounded-xl sm:rounded-none shadow-sm sm:shadow-none overflow-hidden bg-inverse-surface">
             <template x-for="(slide, index) in slides" :key="slide.id">
                 <div x-show="activeSlide === index"
                      x-transition:enter="transition ease-out duration-700"
@@ -35,14 +35,14 @@
                      class="absolute inset-0">
 
                     <div :style="`background-image: url('${slide.image}')`" class="w-full h-full bg-cover bg-center">
-                        <div class="absolute inset-0 bg-gradient-to-r from-inverse-surface/75 via-inverse-surface/35 to-transparent flex items-center">
+                        <div class="absolute inset-0 bg-gradient-to-r from-inverse-surface/65 via-inverse-surface/25 to-transparent flex items-center">
                             <div class="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8">
                                 <div class="max-w-2xl text-left">
-                                    <h2 x-show="slide.title" x-text="slide.title" class="font-display text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-2 sm:mb-4 leading-tight tracking-tight drop-shadow"></h2>
-                                    <p x-show="slide.desc" x-text="slide.desc" class="font-body text-xs sm:text-base md:text-xl text-white/90 mb-4 sm:mb-8 max-w-lg drop-shadow"></p>
+                                    <h2 x-show="slide.title" x-text="slide.title" class="font-display text-lg sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-0.5 sm:mb-4 leading-tight tracking-tight drop-shadow"></h2>
+                                    <p x-show="slide.desc" x-text="slide.desc" class="font-body text-[11px] sm:text-base md:text-xl text-white/90 mb-2 sm:mb-8 max-w-lg drop-shadow line-clamp-2"></p>
 
                                     <div x-show="slide.link">
-                                        <a :href="slide.link" target="_blank" class="inline-flex items-center justify-center gap-2 px-5 py-2 sm:px-7 sm:py-3 bg-primary text-on-primary rounded-none border border-primary font-label text-xs sm:text-sm font-semibold hover:bg-primary-container transition-colors">
+                                        <a :href="slide.link" target="_blank" class="inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 py-1.5 sm:px-7 sm:py-3 bg-primary text-on-primary rounded-lg sm:rounded-none border border-primary font-label text-[11px] sm:text-sm font-semibold hover:bg-primary-container transition-colors">
                                             <span>Ver Más</span>
                                             <span>→</span>
                                         </a>
@@ -63,11 +63,11 @@
             </button>
 
             {{-- Progress Indicators --}}
-            <div class="absolute bottom-6 left-1/2 -translate-x-1/2 flex items-center space-x-2 z-30">
+            <div class="absolute bottom-2.5 sm:bottom-6 left-1/2 -translate-x-1/2 flex items-center space-x-1.5 sm:space-x-2 z-30">
                 <template x-for="(slide, index) in slides" :key="index">
                     <button @click="activeSlide = index"
-                            class="relative h-1 transition-all duration-300 overflow-hidden"
-                            :class="activeSlide === index ? 'w-14 bg-white/30' : 'w-8 bg-white/15 hover:bg-white/30'">
+                            class="relative h-1 rounded-full sm:rounded-none transition-all duration-300 overflow-hidden"
+                            :class="activeSlide === index ? 'w-8 sm:w-14 bg-white/30' : 'w-4 sm:w-8 bg-white/20 hover:bg-white/30'">
                         <div x-show="activeSlide === index"
                              class="absolute inset-0 bg-primary origin-left"
                              x-init="$el.style.animation = 'carousel-progress 8s linear forwards'"
