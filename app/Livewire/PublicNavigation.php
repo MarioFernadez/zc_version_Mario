@@ -22,7 +22,7 @@ class PublicNavigation extends Component
     #[On('wishlistUpdated')]
     public function updateWishlistCount()
     {
-        $this->wishlistCount = count(session()->get('wishlist', []));
+        $this->wishlistCount = \App\Services\WishlistService::count();
     }
 
     public function updatedSearch()

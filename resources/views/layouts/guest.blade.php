@@ -93,14 +93,69 @@
 
         @livewireScripts
         <script>
-            // Respaldo de margen superior en Android Edge-to-Edge si WebView reporta safe-area-inset-top = 0px
+            // Respaldo de margen superior en Android Edge-to-Edge + Botón Atrás inteligente + Pull-to-Refresh
             (function () {
-                if (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) {
+                const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+
+                if (isNative) {
                     const topInset = parseFloat(getComputedStyle(document.body).paddingTop) || 0;
                     if (topInset < 16) {
                         document.body.style.paddingTop = '28px';
                     }
+
+                    // Botón Atrás inteligente de Android (@capacitor/app)
+                    const capApp = window.Capacitor?.Plugins?.App;
+                    if (capApp && typeof capApp.addListener === 'function') {
+                        let lastBackPress = 0;
+                        capApp.addListener('backButton', function ({ canGoBack }) {
+                            const isHome = window.location.pathname === '/' || window.location.pathname === '';
+                            if (!isHome && (canGoBack || window.history.length > 1)) {
+                                window.history.back();
+                                return;
+                            }
+                            const now = Date.now();
+                            if (now - lastBackPress < 2000) {
+                                capApp.exitApp();
+                            } else {
+                                lastBackPress = now;
+                                window.dispatchEvent(new CustomEvent('zc-toast', {
+                                    detail: { message: 'Presiona Atrás de nuevo para salir' }
+                                }));
+                            }
+                        });
+                    }
                 }
+
+                // Pull-to-Refresh ligero en móviles al deslizar hacia abajo desde el tope
+                let ptrStartY = 0;
+                let ptrArmed = false;
+                let ptrPill = null;
+
+                document.addEventListener('touchstart', function (e) {
+                    if (window.scrollY === 0 && e.touches.length === 1) {
+                        ptrStartY = e.touches[0].clientY;
+                        ptrArmed = true;
+                    }
+                }, { passive: true });
+
+                document.addEventListener('touchmove', function (e) {
+                    if (!ptrArmed || window.scrollY > 0) return;
+                    const dy = e.touches[0].clientY - ptrStartY;
+                    if (dy > 75 && !ptrPill) {
+                        ptrPill = document.createElement('div');
+                        ptrPill.textContent = 'Suelta para actualizar...';
+                        ptrPill.className = 'fixed top-12 left-1/2 -translate-x-1/2 z-[150] px-4 py-1.5 bg-inverse-surface text-inverse-on-surface font-mono text-[11px] uppercase tracking-wider shadow-lg border border-outline';
+                        document.body.appendChild(ptrPill);
+                    }
+                }, { passive: true });
+
+                document.addEventListener('touchend', function () {
+                    if (ptrPill) {
+                        ptrPill.textContent = 'Actualizando...';
+                        window.location.reload();
+                    }
+                    ptrArmed = false;
+                }, { passive: true });
             })();
 
             // Garantiza que enlaces externos (WhatsApp, Google Maps, pasarelas) salgan del WebView en Capacitor/Android

@@ -46,6 +46,10 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
             Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
             Route::post('/logout-all', [AuthController::class, 'logoutAll'])->name('logout-all');
         });
+
+        // Registro de tokens Push FCM (Firebase Cloud Messaging)
+        Route::post('/devices/fcm-token', [\App\Http\Controllers\Api\V1\DeviceTokenController::class, 'store'])->name('devices.fcm.store');
+        Route::delete('/devices/fcm-token', [\App\Http\Controllers\Api\V1\DeviceTokenController::class, 'destroy'])->name('devices.fcm.destroy');
     });
 
     // Sincronización desde POS (endpoint existente preservado)

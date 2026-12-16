@@ -19,7 +19,7 @@ class PublicStoreView extends Component
     public function mount($slug)
     {
         $this->selectedCurrency = session('selected_currency', 'PYG');
-        $this->wishlist = session('wishlist', []);
+        $this->wishlist = \App\Services\WishlistService::getIds();
         $this->store = Store::where('slug', $slug)->firstOrFail();
         
         // 1. Basic Status Check
@@ -78,13 +78,7 @@ class PublicStoreView extends Component
 
     public function toggleWishlist($productId)
     {
-        if (in_array($productId, $this->wishlist)) {
-            $this->wishlist = array_diff($this->wishlist, [$productId]);
-        } else {
-            $this->wishlist[] = $productId;
-        }
-        
-        session()->put('wishlist', $this->wishlist);
+        $this->wishlist = \App\Services\WishlistService::toggle((int) $productId);
         $this->dispatch('wishlistUpdated');
     }
 

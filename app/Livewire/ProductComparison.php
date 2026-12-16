@@ -17,7 +17,7 @@ class ProductComparison extends Component
     public function mount($slug)
     {
         $this->slug = $slug;
-        $this->wishlist = session()->get('wishlist', []);
+        $this->wishlist = \App\Services\WishlistService::getIds();
         
         $match = Product::with(['store.contact', 'store.category', 'store.zone', 'masterProduct'])
             ->where('slug', $slug)
@@ -59,12 +59,7 @@ class ProductComparison extends Component
 
     public function toggleWishlist($productId)
     {
-        if (in_array($productId, $this->wishlist)) {
-            $this->wishlist = array_diff($this->wishlist, [$productId]);
-        } else {
-            $this->wishlist[] = $productId;
-        }
-        session()->put('wishlist', $this->wishlist);
+        $this->wishlist = \App\Services\WishlistService::toggle((int) $productId);
         $this->dispatch('wishlistUpdated');
     }
 

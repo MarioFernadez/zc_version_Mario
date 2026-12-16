@@ -4,7 +4,7 @@
     $isStores = request()->routeIs('stores.public_list') || request()->routeIs('stores.public');
     $isWishlist = request()->routeIs('wishlist');
     $isAccount = request()->routeIs('profile.show') || request()->routeIs('dashboard') || request()->routeIs('login');
-    $wishlistInitialCount = count(session()->get('wishlist', []));
+    $wishlistInitialCount = \App\Services\WishlistService::count();
 @endphp
 
 <nav aria-label="Navegación móvil"

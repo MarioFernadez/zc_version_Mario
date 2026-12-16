@@ -12,7 +12,11 @@ use App\Models\SidebarBanner;
 class Home extends Component
 {
     public $search = '';
-    protected $queryString = ['search' => ['except' => '']];
+    public $sortBy = 'price_asc';
+    protected $queryString = [
+        'search' => ['except' => ''],
+        'sortBy' => ['except' => 'price_asc'],
+    ];
     public $searchResults = [];
 
     public $latestProducts = [];
@@ -25,18 +29,12 @@ class Home extends Component
 
     public function mount()
     {
-        $this->wishlist = session()->get('wishlist', []);
+        $this->wishlist = \App\Services\WishlistService::getIds();
     }
 
     public function toggleWishlist($productId)
     {
-        if (in_array($productId, $this->wishlist)) {
-            $this->wishlist = array_diff($this->wishlist, [$productId]);
-        } else {
-            $this->wishlist[] = $productId;
-        }
-        
-        session()->put('wishlist', $this->wishlist);
+        $this->wishlist = \App\Services\WishlistService::toggle((int) $productId);
         $this->dispatch('wishlistUpdated');
     }
 
@@ -161,7 +159,7 @@ class Home extends Component
                 return $p->master_product_id ? 'master_' . $p->master_product_id : 'slug_' . \Illuminate\Support\Str::slug($p->name);
             });
 
-            $this->searchResults = $grouped->take(30)->map(function($group) use ($prefetchedImages) {
+            $mappedResults = $grouped->take(30)->map(function($group) use ($prefetchedImages) {
                 $mainProduct = $group->first();
                 
                 // If it's a master product group, use the master info
@@ -174,19 +172,25 @@ class Home extends Component
 
                 return [
                     'name' => $name,
-                    'count' => $group->count(),
+                    'count' => $group->unique('store_id')->count(),
                     'min_price' => (int) round((float) $group->min('price')),
                     'category' => $category,
                     'image_url' => $imageUrl,
                     'slug' => $mainProduct->slug,
-                    'offers' => $group->take(10)->map(fn($p) => [
+                    'offers' => $group->unique('store_id')->take(10)->map(fn($p) => [
                         'id' => $p->id,
                         'store_name' => $p->store->name,
                         'price' => (int) round((float) $p->price),
-                    ])->toArray(),
+                    ])->values()->toArray(),
                     'id' => $mainProduct->id, 
                 ];
-            })->toArray();
+            });
+
+            $this->searchResults = match ($this->sortBy) {
+                'price_desc' => $mappedResults->sortByDesc('min_price')->values()->toArray(),
+                'offers_desc' => $mappedResults->sortByDesc('count')->values()->toArray(),
+                default => $mappedResults->sortBy('min_price')->values()->toArray(),
+            };
             
             $matchingStoreIds = $allResults->pluck('store_id')->unique()->toArray();
 

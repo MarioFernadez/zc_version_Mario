@@ -207,14 +207,28 @@
             </div>
         </div>
 
-        {{-- Mobile Search Bar --}}
-        <div class="md:hidden pb-3.5 relative" x-data="{ showSuggestions: true }">
-            <form action="{{ route('home') }}" method="GET" class="w-full flex items-stretch">
+        {{-- Mobile Search Bar + Búsquedas Recientes --}}
+        <div class="md:hidden pb-3.5 relative"
+             x-data="{
+                showSuggestions: false,
+                recent: JSON.parse(localStorage.getItem('zc_recent_searches') || '[]'),
+                saveSearch(term) {
+                    const clean = (term || '').trim();
+                    if (clean.length < 2) return;
+                    this.recent = [clean, ...this.recent.filter(i => i.toLowerCase() !== clean.toLowerCase())].slice(0, 5);
+                    localStorage.setItem('zc_recent_searches', JSON.stringify(this.recent));
+                },
+                clearRecent() {
+                    this.recent = [];
+                    localStorage.removeItem('zc_recent_searches');
+                }
+             }"
+             @click.away="showSuggestions = false">
+            <form action="{{ route('home') }}" method="GET" @submit="saveSearch($wire.search)" class="w-full flex items-stretch">
                 <input type="text"
                        name="search"
                        wire:model.live.debounce.150ms="search"
                        @focus="showSuggestions = true"
-                       @click.away="showSuggestions = false"
                        autocomplete="off"
                        placeholder="Buscar productos o tiendas..."
                        class="flex-1 bg-surface-container-low border border-outline-variant rounded-none px-3 py-2 text-xs font-body text-on-surface placeholder:text-outline focus:border-on-surface focus:bg-surface focus:ring-0">
@@ -223,11 +237,28 @@
                 </button>
             </form>
 
+            {{-- Búsquedas recientes cuando el campo está vacío --}}
+            <div x-show="showSuggestions && ($wire.search || '').length < 2 && recent.length > 0"
+                 x-cloak
+                 class="absolute top-full left-0 right-0 bg-surface border border-on-surface border-t-0 z-50 overflow-hidden shadow-lg">
+                <div class="px-3.5 py-2 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+                    <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-on-surface-variant">Búsquedas recientes</span>
+                    <button type="button" @click="clearRecent()" class="font-mono text-[10px] font-bold uppercase text-primary">Limpiar</button>
+                </div>
+                <template x-for="item in recent" :key="item">
+                    <a :href="'{{ route('home') }}?search=' + encodeURIComponent(item)"
+                       class="flex items-center gap-2.5 px-3.5 py-2.5 hover:bg-surface-container-low border-b border-outline-variant last:border-b-0">
+                        <svg class="h-3.5 w-3.5 text-outline shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                        <span class="text-xs font-body text-on-surface" x-text="item"></span>
+                    </a>
+                </template>
+            </div>
+
             @if(count($suggestions) > 0)
                 <div x-show="showSuggestions && $wire.search.length > 1"
                      class="absolute top-full left-0 right-0 bg-surface border border-on-surface border-t-0 z-50 overflow-hidden shadow-lg" style="display: none;">
                     @foreach($suggestions as $s)
-                        <a href="{{ route('home', ['search' => $s]) }}" class="flex items-center px-3.5 py-2.5 hover:bg-surface-container-low border-b border-outline-variant last:border-b-0">
+                        <a href="{{ route('home', ['search' => $s]) }}" @click="saveSearch(@js($s))" class="flex items-center px-3.5 py-2.5 hover:bg-surface-container-low border-b border-outline-variant last:border-b-0">
                             <span class="text-xs font-body text-on-surface capitalize">{{ $s }}</span>
                         </a>
                     @endforeach

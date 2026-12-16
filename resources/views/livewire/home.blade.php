@@ -186,7 +186,7 @@
     {{-- Search Results Section --}}
     @if($search)
     <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-outline-variant pb-5 mb-8">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-outline-variant pb-5 mb-6">
             <div class="flex flex-col gap-1">
                 <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">RESULTADOS DE BÚSQUEDA</span>
                 <h2 class="font-headline text-2xl md:text-3xl font-bold text-on-surface tracking-tight">
@@ -197,6 +197,22 @@
                 ← Limpiar búsqueda
             </a>
         </div>
+
+        {{-- Ordenar resultados (Menor precio / Mayor precio / Más tiendas) --}}
+        @if(count($matchingProducts) > 1)
+            <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-5 mb-2">
+                <span class="font-mono text-[10px] uppercase tracking-wider text-on-surface-variant shrink-0 mr-1">Ordenar:</span>
+                <button type="button" wire:click="$set('sortBy', 'price_asc')" class="shrink-0 px-3 py-1.5 border font-label text-xs font-semibold transition-colors {{ $sortBy === 'price_asc' ? 'bg-on-surface text-surface border-on-surface' : 'bg-surface text-on-surface border-outline-variant hover:border-on-surface' }}">
+                    Menor precio
+                </button>
+                <button type="button" wire:click="$set('sortBy', 'price_desc')" class="shrink-0 px-3 py-1.5 border font-label text-xs font-semibold transition-colors {{ $sortBy === 'price_desc' ? 'bg-on-surface text-surface border-on-surface' : 'bg-surface text-on-surface border-outline-variant hover:border-on-surface' }}">
+                    Mayor precio
+                </button>
+                <button type="button" wire:click="$set('sortBy', 'offers_desc')" class="shrink-0 px-3 py-1.5 border font-label text-xs font-semibold transition-colors {{ $sortBy === 'offers_desc' ? 'bg-on-surface text-surface border-on-surface' : 'bg-surface text-on-surface border-outline-variant hover:border-on-surface' }}">
+                    Más tiendas
+                </button>
+            </div>
+        @endif
 
         <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 items-stretch">
             @foreach($matchingProducts as $product)

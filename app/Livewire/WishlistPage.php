@@ -20,7 +20,7 @@ class WishlistPage extends Component
 
     public function loadWishlist()
     {
-        $this->wishlist = session()->get('wishlist', []);
+        $this->wishlist = \App\Services\WishlistService::getIds();
         
         if (empty($this->wishlist)) {
             $this->products = [];
@@ -34,14 +34,8 @@ class WishlistPage extends Component
 
     public function toggleWishlist($productId)
     {
-        if (in_array($productId, $this->wishlist)) {
-            $this->wishlist = array_diff($this->wishlist, [$productId]);
-        } else {
-            $this->wishlist[] = $productId;
-        }
-        
-        session()->put('wishlist', $this->wishlist);
-        $this->loadWishlist(); // Reload products to reflect removal
+        $this->wishlist = \App\Services\WishlistService::toggle((int) $productId);
+        $this->loadWishlist();
         $this->dispatch('wishlistUpdated');
     }
 
