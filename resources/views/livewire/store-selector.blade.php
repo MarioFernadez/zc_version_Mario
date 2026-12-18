@@ -16,7 +16,7 @@
                 @if($activeStore)
                     <div class="h-5 w-5 bg-indigo-50 rounded-lg flex items-center justify-center mr-2 shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition duration-300">
                         @if($activeStore->logo)
-                            <img src="{{ asset('storage/' . $activeStore->logo) }}" class="h-full w-full object-contain p-0.5 rounded-lg">
+                            <img src="{{ asset('storage/' . $activeStore->logo) }}" alt="{{ $activeStore->name }}" class="h-full w-full object-contain p-0.5 rounded-lg">
                         @else
                             <span class="text-[10px] font-black">{{ substr($activeStore->name, 0, 1) }}</span>
                         @endif
@@ -53,7 +53,7 @@
                             class="flex w-full items-center px-4 py-3 text-sm font-bold text-slate-700 hover:bg-slate-50 hover:text-indigo-600 transition group {{ $store->id == $currentStoreId ? 'bg-indigo-50/50 text-indigo-600 border-l-4 border-indigo-600 pl-3' : '' }}">
                         <div class="h-8 w-8 bg-slate-100 rounded-xl flex items-center justify-center mr-3 shrink-0 border border-slate-200 object-contain overflow-hidden group-hover:border-indigo-300">
                             @if($store->logo)
-                                <img src="{{ asset('storage/' . $store->logo) }}" class="h-full w-full object-contain p-1">
+                                <img src="{{ asset('storage/' . $store->logo) }}" alt="{{ $store->name }}" class="h-full w-full object-contain p-1">
                             @else
                                 <span class="text-xs font-black text-slate-300">{{ substr($store->name, 0, 1) }}</span>
                             @endif

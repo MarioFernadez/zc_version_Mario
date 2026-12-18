@@ -53,8 +53,8 @@
                         <x-checkbox name="terms" id="terms" required class="mt-0.5 rounded-none border-outline-variant text-primary focus:ring-primary" />
                         <span class="font-body text-xs text-on-surface-variant">
                             {!! __('Acepto los :terms_of_service y la :privacy_policy', [
-                                'terms_of_service' => '<a target="_blank" href="'.route('terms.show').'" class="underline text-on-surface hover:text-primary">'.__('Términos de Servicio').'</a>',
-                                'privacy_policy' => '<a target="_blank" href="'.route('policy.show').'" class="underline text-on-surface hover:text-primary">'.__('Política de Privacidad').'</a>',
+                                'terms_of_service' => '<a target="_blank" href="'.route('terms').'" class="underline text-on-surface hover:text-primary">'.__('Términos de Servicio').'</a>',
+                                'privacy_policy' => '<a target="_blank" href="'.route('legal.privacy').'" class="underline text-on-surface hover:text-primary">'.__('Política de Privacidad').'</a>',
                             ]) !!}
                         </span>
                     </label>

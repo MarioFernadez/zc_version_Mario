@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\Admin\SubscriptionManager;
+use App\Livewire\PublicPage;
 use App\Models\BillingMethod;
 use App\Models\Page;
 use App\Models\Plan;
@@ -266,11 +267,26 @@ class DestructiveSecurityTest extends TestCase
             'is_active' => true,
         ]);
 
-        $this->get('/terminos-y-condiciones')
+        Livewire::test(PublicPage::class, ['slug' => 'terminos-y-condiciones'])
             ->assertStatus(200)
             ->assertSee('Texto seguro')
             ->assertDontSee('<script>alert("XSS")</script>', false)
             ->assertDontSee('onerror=alert(1)', false);
+    }
+
+    /** Caso 13: Todas las rutas legales públicas responden 200 y el registro exige aceptar términos */
+    public function test_legal_pages_are_public_and_register_requires_terms(): void
+    {
+        foreach (['/privacidad', '/terminos-y-condiciones', '/devoluciones', '/cookies', '/eliminar-cuenta'] as $uri) {
+            $this->get($uri)->assertStatus(200);
+        }
+
+        $this->post('/register', [
+            'name' => 'Comercio Demo',
+            'email' => 'comercio-sin-terminos@example.com',
+            'password' => 'Secret123!',
+            'password_confirmation' => 'Secret123!',
+        ])->assertSessionHasErrors('terms');
     }
 
     /** Caso 11: Eliminación de cuenta bloquea contraseña incorrecta y borra con contraseña correcta */

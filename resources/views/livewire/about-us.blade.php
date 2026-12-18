@@ -147,28 +147,4 @@
             </div>
         </div>
     </section>
-
-    {{-- Testimonios --}}
-    <section class="bg-surface py-14">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="border-b border-outline-variant pb-4 mb-8">
-                <span class="font-mono text-[11px] font-bold uppercase tracking-wider text-primary">COMUNIDAD</span>
-                <h3 class="font-headline text-2xl md:text-3xl font-bold text-on-surface mt-1">Lo que dicen de nosotros</h3>
-            </div>
-            <div class="grid md:grid-cols-3 border-t border-l border-outline-variant">
-                <figure class="bg-surface border-r border-b border-outline-variant p-6 flex flex-col justify-between gap-6">
-                    <blockquote class="font-body text-sm sm:text-base text-on-surface leading-relaxed">“Subimos nuestra lista y en dos días nos contactaron clientes que no nos conocían.”</blockquote>
-                    <figcaption class="font-mono text-[11px] uppercase tracking-wider text-on-surface-variant">Velvet Perfumería · Zona Alta</figcaption>
-                </figure>
-                <figure class="bg-surface border-r border-b border-outline-variant p-6 flex flex-col justify-between gap-6">
-                    <blockquote class="font-body text-sm sm:text-base text-on-surface leading-relaxed">“Ideal para argentinos que cruzan a comprar. Todo está claro y actualizado.”</blockquote>
-                    <figcaption class="font-mono text-[11px] uppercase tracking-wider text-on-surface-variant">Cliente visitante · Posadas (AR)</figcaption>
-                </figure>
-                <figure class="bg-surface border-r border-b border-outline-variant p-6 flex flex-col justify-between gap-6">
-                    <blockquote class="font-body text-sm sm:text-base text-on-surface leading-relaxed">“Nos destacaron en portada y aumentó el tráfico al WhatsApp.”</blockquote>
-                    <figcaption class="font-mono text-[11px] uppercase tracking-wider text-on-surface-variant">El Almacén del Chef · Encarnación</figcaption>
-                </figure>
-            </div>
-        </div>
-    </section>
 </div>

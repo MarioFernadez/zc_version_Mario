@@ -66,9 +66,12 @@
             <p class="font-mono text-[11px] uppercase tracking-wider text-surface-container-highest">
                 © {{ date('Y') }} {{ $globalSettings['site_name'] ?? 'ZONACOMPRAS' }} — ENCARNACIÓN, PARAGUAY.
             </p>
-            <div class="flex flex-wrap items-center gap-6">
+            <div class="flex flex-wrap items-center gap-4 sm:gap-6">
                 <a href="{{ route('app.download') }}" class="font-mono text-[11px] uppercase tracking-wider text-primary-container hover:text-inverse-on-surface transition-colors font-bold">App Android</a>
                 <a href="{{ route('legal.privacy') }}" class="font-mono text-[11px] uppercase tracking-wider text-inverse-on-surface hover:text-primary-container transition-colors">Privacidad</a>
+                <a href="{{ route('terms') }}" class="font-mono text-[11px] uppercase tracking-wider text-inverse-on-surface hover:text-primary-container transition-colors">Términos</a>
+                <a href="{{ route('legal.refunds') }}" class="font-mono text-[11px] uppercase tracking-wider text-inverse-on-surface hover:text-primary-container transition-colors">Devoluciones</a>
+                <a href="{{ route('legal.cookies') }}" class="font-mono text-[11px] uppercase tracking-wider text-inverse-on-surface hover:text-primary-container transition-colors">Cookies</a>
                 <a href="{{ route('legal.account-deletion') }}" class="font-mono text-[11px] uppercase tracking-wider text-inverse-on-surface hover:text-primary-container transition-colors">Eliminar Cuenta</a>
                 @if($globalSettings['instagram_url'] ?? false)
                     <a href="{{ $globalSettings['instagram_url'] }}" target="_blank" rel="noopener noreferrer" class="font-mono text-[11px] uppercase tracking-wider text-inverse-on-surface hover:text-primary-container transition-colors">Instagram</a>

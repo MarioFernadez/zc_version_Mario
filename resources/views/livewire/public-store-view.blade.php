@@ -6,9 +6,9 @@
     <div class="relative min-h-[280px] lg:min-h-[340px] flex items-center overflow-hidden border-b border-outline-variant bg-inverse-surface">
         <div class="absolute inset-0 z-0">
             @if($store->cover_image)
-                <img src="{{ asset('storage/' . $store->cover_image) }}" class="w-full h-full object-cover">
+                <img src="{{ asset('storage/' . $store->cover_image) }}" alt="Portada de {{ $store->name }}" class="w-full h-full object-cover">
             @elseif($store->logo)
-                <img src="{{ asset('storage/' . $store->logo) }}" class="w-full h-full object-cover scale-110 blur-xl opacity-35">
+                <img src="{{ asset('storage/' . $store->logo) }}" alt="" aria-hidden="true" class="w-full h-full object-cover scale-110 blur-xl opacity-35">
             @endif
             <div class="absolute inset-0 bg-inverse-surface/75"></div>
         </div>

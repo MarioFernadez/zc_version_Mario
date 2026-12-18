@@ -90,6 +90,7 @@
         </div>
 
         <x-mobile-bottom-nav />
+        <x-cookie-consent />
         <x-toast-notifications />
 
         @livewireScripts

@@ -420,7 +420,10 @@
                     <div wire:loading.class="opacity-50 pointer-events-none" wire:target="selectCategory,selectedCategory" class="grid grid-cols-2 sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-6 items-stretch transition-opacity">
                         @forelse($latestProducts as $product)
                         <article wire:click="openProduct({{ $product->id }})"
-                                 class="h-full bg-surface border border-outline-variant rounded-xl sm:rounded-none overflow-hidden flex flex-col justify-between transition-colors hover:border-on-surface group cursor-pointer">
+                                 tabindex="0"
+                                 role="button"
+                                 @keydown.enter="if ($event.target === $el) $wire.openProduct({{ $product->id }})"
+                                 class="h-full bg-surface border border-outline-variant rounded-xl sm:rounded-none overflow-hidden flex flex-col justify-between transition-colors hover:border-on-surface focus:outline-none focus:ring-2 focus:ring-primary group cursor-pointer">
                             <div>
                                 {{-- Product Image --}}
                                 <div class="relative bg-surface-container-low border-b border-outline-variant aspect-[4/3] overflow-hidden p-2.5 sm:p-4 flex items-center justify-center">
@@ -619,7 +622,7 @@
                                 <div x-data="{ slide: 0, total: {{ count($selectedProductData['images']) }} }" class="w-full h-full flex flex-col items-center">
                                     <div class="relative w-full aspect-square flex items-center justify-center bg-surface border border-outline-variant p-4">
                                         @foreach($selectedProductData['images'] as $idx => $img)
-                                            <img x-show="slide === {{ $idx }}" src="{{ $img }}" class="max-w-full max-h-full object-contain">
+                                            <img x-show="slide === {{ $idx }}" src="{{ $img }}" alt="{{ $selectedProductData['name'] }}" class="max-w-full max-h-full object-contain">
                                         @endforeach
 
                                         @if(count($selectedProductData['images']) > 1)
@@ -684,7 +687,7 @@
                                                         <div class="flex items-center gap-3 min-w-0">
                                                             <div class="h-9 w-9 bg-surface border border-outline-variant flex items-center justify-center shrink-0 overflow-hidden">
                                                                 @if($offer['store_logo'])
-                                                                    <img src="{{ $offer['store_logo'] }}" class="h-full w-full object-contain p-0.5">
+                                                                    <img src="{{ $offer['store_logo'] }}" alt="{{ $offer['store_name'] }}" class="h-full w-full object-contain p-0.5">
                                                                 @else
                                                                     <span class="font-display text-xs font-bold text-on-surface">{{ substr($offer['store_name'], 0, 1) }}</span>
                                                                 @endif

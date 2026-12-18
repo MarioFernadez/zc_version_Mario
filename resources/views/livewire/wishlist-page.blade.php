@@ -97,7 +97,7 @@
                             <div x-data="{ slide: 0, total: {{ count($selectedProductData['images']) }} }" class="w-full h-full flex flex-col items-center">
                                 <div class="relative w-full aspect-square flex items-center justify-center bg-surface border border-outline-variant p-4">
                                     @foreach($selectedProductData['images'] as $idx => $img)
-                                        <img x-show="slide === {{ $idx }}" src="{{ $img }}" class="max-w-full max-h-full object-contain">
+                                        <img x-show="slide === {{ $idx }}" src="{{ $img }}" alt="{{ $selectedProductData['name'] }}" class="max-w-full max-h-full object-contain">
                                     @endforeach
                                     @if(count($selectedProductData['images']) > 1)
                                         <button @click="slide = (slide - 1 + total) % total" class="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 bg-surface border border-outline-variant flex items-center justify-center text-on-surface">

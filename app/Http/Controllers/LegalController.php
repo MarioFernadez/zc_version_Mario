@@ -23,4 +23,28 @@ class LegalController extends Controller
     {
         return view('legal.account-deletion');
     }
+
+    /**
+     * Términos y Condiciones de Uso del servicio (Web y App Android).
+     */
+    public function terms(): View
+    {
+        return view('legal.terms');
+    }
+
+    /**
+     * Política de Devoluciones, Cancelaciones y Reembolsos.
+     */
+    public function refunds(): View
+    {
+        return view('legal.refunds');
+    }
+
+    /**
+     * Política de Cookies y Almacenamiento Local.
+     */
+    public function cookies(): View
+    {
+        return view('legal.cookies');
+    }
 }

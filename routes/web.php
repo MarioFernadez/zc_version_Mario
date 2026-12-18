@@ -77,7 +77,9 @@ Route::get('/comparar/{slug}', \App\Livewire\ProductComparison::class)->name('pr
 Route::redirect('/politica-de-privacidad', '/privacidad', 301)->name('privacy');
 Route::get('/privacidad', [\App\Http\Controllers\LegalController::class, 'privacy'])->name('legal.privacy');
 Route::get('/eliminar-cuenta', [\App\Http\Controllers\LegalController::class, 'accountDeletion'])->name('legal.account-deletion');
+Route::get('/terminos-y-condiciones', [\App\Http\Controllers\LegalController::class, 'terms'])->name('terms');
+Route::get('/devoluciones', [\App\Http\Controllers\LegalController::class, 'refunds'])->name('legal.refunds');
+Route::get('/cookies', [\App\Http\Controllers\LegalController::class, 'cookies'])->name('legal.cookies');
 Route::get('/descargar-app', [\App\Http\Controllers\AppDownloadController::class, 'index'])->name('app.download');
 Route::get('/descargar-app/apk', [\App\Http\Controllers\AppDownloadController::class, 'download'])->name('app.download.apk');
 Route::get('/preguntas-frecuentes', \App\Livewire\Faq::class)->name('faq');
-Route::get('/terminos-y-condiciones', \App\Livewire\PublicPage::class)->name('terms')->defaults('slug', 'terminos-y-condiciones');
