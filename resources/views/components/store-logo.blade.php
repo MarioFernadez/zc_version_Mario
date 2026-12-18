@@ -12,7 +12,7 @@
     $color = $palette[abs(crc32($store->name)) % count($palette)];
     $words = preg_split('/\s+/', trim($store->name));
     $initials = mb_strtoupper(mb_substr($words[0] ?? '', 0, 1) . mb_substr($words[1] ?? '', 0, 1));
-    $useImage = $store->logo && ! $store->is_demo;
+    $useImage = $store->logo && ! $store->is_demo && ! str_contains((string) $store->logo, 'demo-stores/');
 @endphp
 <div {{ $attributes->merge(['class' => $class . ' rounded-lg sm:rounded-none border border-outline-variant flex items-center justify-center shrink-0 overflow-hidden']) }}
      style="{{ $useImage ? '' : 'background-color: ' . $color['bg'] . ';' }}">

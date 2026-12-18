@@ -39,7 +39,7 @@
             .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
         </style>
     </head>
-    <body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+    <body style="padding-top: 0 !important;" class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
         <!-- Top Announcement Bar (solo tablet/PC; en móvil/app mantiene el header limpio) -->
         @if(($globalSettings['top_message_active'] ?? 'off') === 'on')
         <div x-data="{ show: true }" x-show="show" class="hidden md:block bg-inverse-surface text-inverse-on-surface border-b border-outline-variant relative z-[60]">
@@ -100,8 +100,16 @@
                 const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
 
                 if (isNative) {
-                    // La app (StatusBar overlaysWebView=false) ya reserva la zona de batería/reloj: sin margen extra
-                    document.documentElement.style.setProperty('--zc-safe-top', '0px');
+                    // Como body tiene padding-top: 0, el <header sticky> absorbe una sola vez el safe-area-inset-top
+                    // (sin hueco doble arriba y sin chocar con reloj/notificaciones/batería al hacer scroll).
+                    const probe = document.createElement('div');
+                    probe.style.paddingTop = 'env(safe-area-inset-top, 0px)';
+                    document.body.appendChild(probe);
+                    const detectedTop = parseFloat(getComputedStyle(probe).paddingTop) || 0;
+                    probe.remove();
+                    if (detectedTop < 20) {
+                        document.documentElement.style.setProperty('--zc-safe-top', '28px');
+                    }
 
                     // Botón Atrás inteligente de Android (@capacitor/app)
                     const capApp = window.Capacitor?.Plugins?.App;
