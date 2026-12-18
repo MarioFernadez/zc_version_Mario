@@ -100,15 +100,8 @@
                 const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
 
                 if (isNative) {
-                    // Garantiza espacio real para la barra de estado (reloj/batería) tanto arriba como en headers sticky al hacer scroll
-                    const probe = document.createElement('div');
-                    probe.style.paddingTop = 'env(safe-area-inset-top, 0px)';
-                    document.body.appendChild(probe);
-                    const detectedTop = parseFloat(getComputedStyle(probe).paddingTop) || 0;
-                    probe.remove();
-                    if (detectedTop < 24) {
-                        document.documentElement.style.setProperty('--zc-safe-top', '32px');
-                    }
+                    // La app (StatusBar overlaysWebView=false) ya reserva la zona de batería/reloj: sin margen extra
+                    document.documentElement.style.setProperty('--zc-safe-top', '0px');
 
                     // Botón Atrás inteligente de Android (@capacitor/app)
                     const capApp = window.Capacitor?.Plugins?.App;

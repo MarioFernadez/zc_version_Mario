@@ -318,28 +318,22 @@
                     <a href="{{ route('stores.public', $store->slug) }}"
                        class="h-full bg-surface border border-outline-variant rounded-xl sm:rounded-none p-3.5 sm:p-5 flex items-center justify-between gap-3 transition-colors hover:border-on-surface hover:bg-surface-container-low/50 group cursor-pointer">
                         <div class="flex items-center gap-3.5 sm:gap-4 min-w-0 flex-1">
-                            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-lg sm:rounded-none bg-surface-container-low border border-outline-variant flex items-center justify-center shrink-0 overflow-hidden">
-                                @if($store->logo)
-                                    <img src="{{ asset('storage/' . $store->logo) }}" alt="{{ $store->name }}" loading="lazy" decoding="async" class="w-full h-full object-contain p-1">
-                                @else
-                                    <span class="font-display text-lg sm:text-xl font-bold text-on-surface">{{ strtoupper(substr($store->name, 0, 2)) }}</span>
-                                @endif
-                            </div>
+                            <x-store-logo :store="$store" class="w-12 h-12 sm:w-14 sm:h-14" text="text-base sm:text-lg" />
                             <div class="flex flex-col gap-1 min-w-0 flex-1">
-                                <div class="flex items-center gap-1.5 min-w-0">
-                                    <h3 class="font-title text-sm sm:text-base font-semibold text-on-surface group-hover:text-primary transition-colors truncate">{{ $store->name }}</h3>
-                                    <span class="inline-flex items-center px-1.5 py-0.5 bg-primary text-on-primary rounded sm:rounded-none font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-wider shrink-0">
-                                        DESTACADA
+                                <h3 class="font-title text-sm sm:text-base font-semibold text-on-surface group-hover:text-primary transition-colors truncate">{{ $store->name }}</h3>
+                                <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-on-surface-variant truncate">
+                                    {{ $store->zone->name ?? 'Encarnación' }} · {{ $store->category->name ?? 'Comercio' }}
+                                </p>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="inline-flex items-center px-1.5 py-px bg-primary text-on-primary rounded sm:rounded-none font-mono text-[9px] sm:text-[10px] font-bold uppercase tracking-wider">
+                                        Destacada
                                     </span>
                                     @if($store->is_demo)
-                                        <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 bg-surface-container text-on-surface-variant border border-outline-variant rounded-none font-mono text-[9px] uppercase tracking-wider shrink-0">
+                                        <span class="hidden sm:inline-flex items-center px-1.5 py-0.5 bg-surface-container text-on-surface-variant border border-outline-variant rounded-none font-mono text-[9px] uppercase tracking-wider">
                                             MUESTRA
                                         </span>
                                     @endif
                                 </div>
-                                <p class="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-on-surface-variant truncate">
-                                    {{ $store->zone->name ?? 'Encarnación' }} · {{ $store->category->name ?? 'Comercio' }}
-                                </p>
                             </div>
                         </div>
                         <span class="hidden sm:inline font-label text-xs font-semibold text-on-surface group-hover:text-primary underline underline-offset-4 shrink-0 whitespace-nowrap transition-colors">
@@ -377,21 +371,10 @@
             <div class="flex overflow-x-auto gap-3 pb-1 snap-x snap-mandatory no-scrollbar sm:grid sm:grid-cols-3 lg:grid-cols-5 sm:gap-0 sm:pb-0 sm:overflow-visible sm:border-t sm:border-l border-outline-variant items-stretch">
                 @foreach($latestStores as $store)
                 <a href="{{ route('stores.public', $store->slug) }}"
-                   class="flex-shrink-0 w-[45%] sm:w-auto snap-start h-full bg-surface border sm:border-0 sm:border-r sm:border-b border-outline-variant rounded-xl sm:rounded-none p-3.5 sm:p-5 flex flex-col justify-between gap-3.5 sm:gap-5 transition-colors hover:bg-surface-container group">
-                    <div class="flex items-start justify-between gap-2">
-                        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-lg sm:rounded-none bg-surface-container-low border border-outline-variant flex items-center justify-center overflow-hidden shrink-0">
-                            @if($store->logo)
-                                <img src="{{ asset('storage/' . $store->logo) }}" alt="{{ $store->name }}" class="w-full h-full object-contain p-1">
-                            @else
-                                <span class="font-headline text-sm sm:text-base font-bold text-on-surface">{{ strtoupper(substr($store->name, 0, 1)) }}</span>
-                            @endif
-                        </div>
-                        @if($store->is_demo)
-                            <span class="font-mono text-[8px] sm:text-[9px] uppercase text-outline border border-outline-variant rounded sm:rounded-none px-1.5 py-0.5">Muestra</span>
-                        @endif
-                    </div>
+                   class="flex-shrink-0 w-[42%] sm:w-auto snap-start h-full bg-surface border sm:border-0 sm:border-r sm:border-b border-outline-variant rounded-xl sm:rounded-none p-3.5 sm:p-5 flex flex-col justify-between gap-3 sm:gap-5 transition hover:bg-surface-container active:scale-[0.98] group">
+                    <x-store-logo :store="$store" class="w-11 h-11" text="text-sm sm:text-base" />
                     <header class="flex flex-col gap-0.5 sm:gap-1">
-                        <h3 class="font-title text-xs sm:text-sm font-semibold text-on-surface group-hover:text-primary transition-colors line-clamp-1">{{ $store->name }}</h3>
+                        <h3 class="font-title text-xs sm:text-sm font-semibold text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug min-h-[2rem] sm:min-h-0">{{ $store->name }}</h3>
                         <p class="font-mono text-[10px] uppercase tracking-wider text-on-surface-variant truncate">{{ $store->zone->name ?? 'Encarnación' }}</p>
                     </header>
                 </a>
@@ -412,8 +395,8 @@
                             <span class="font-mono text-[10px] font-bold uppercase tracking-wider text-primary">CATÁLOGO RECIENTE</span>
                             <h2 class="font-headline text-xl md:text-3xl font-bold text-on-surface tracking-tight">{{ $selectedCategory ?: 'Novedades' }}</h2>
                         </div>
-                        <a href="{{ route('stores.public_list') }}" class="font-label text-xs font-semibold text-on-surface hover:text-primary underline underline-offset-4 shrink-0">
-                            Ver directorio →
+                        <a href="{{ route('stores.public_list') }}" class="font-mono text-[11px] font-bold uppercase tracking-wider text-primary hover:underline underline-offset-4 shrink-0">
+                            Ver todas →
                         </a>
                     </div>
 

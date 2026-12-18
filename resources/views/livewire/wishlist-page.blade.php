@@ -19,22 +19,22 @@
 
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         @if(empty($products) || count($products) === 0)
-            <div class="flex flex-col items-center justify-center py-12 sm:py-20 bg-surface-container-low border border-outline-variant px-6 text-center">
-                <div class="h-14 w-14 bg-surface border border-outline-variant flex items-center justify-center text-primary mb-4">
+            <div class="flex flex-col items-center justify-center py-12 sm:py-20 bg-surface-container-low border border-outline-variant rounded-xl sm:rounded-none px-6 text-center">
+                <div class="h-14 w-14 bg-surface border border-outline-variant rounded-full sm:rounded-none flex items-center justify-center text-primary mb-4">
                     <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
                     </svg>
                 </div>
                 <h3 class="font-headline text-xl sm:text-2xl font-bold text-on-surface mb-2">Aún no tienes favoritos</h3>
                 <p class="font-body text-xs sm:text-sm text-on-surface-variant max-w-sm mb-6">Explora el directorio y toca el corazón de cualquier producto para guardarlo aquí.</p>
-                <a href="{{ route('home') }}" class="inline-flex items-center justify-center px-6 py-3 bg-primary text-on-primary rounded-none font-label text-xs font-semibold uppercase tracking-wider hover:bg-primary-container transition-colors">
-                    Explorar el Mercado →
+                <a href="{{ route('home') }}" class="inline-flex items-center justify-center px-6 py-3 bg-primary text-on-primary rounded-lg sm:rounded-none font-label text-xs font-semibold uppercase tracking-wider hover:bg-primary-container transition-colors">
+                    Explorar productos →
                 </a>
             </div>
         @else
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 items-stretch">
                 @foreach($products as $product)
-                    <article wire:key="wishlist-pro-{{ $product->id }}" wire:click="openProduct({{ $product->id }})" class="h-full bg-surface border border-outline-variant rounded-none flex flex-col justify-between hover:border-on-surface transition-colors group cursor-pointer">
+                    <article wire:key="wishlist-pro-{{ $product->id }}" wire:click="openProduct({{ $product->id }})" class="h-full bg-surface border border-outline-variant rounded-xl sm:rounded-none overflow-hidden flex flex-col justify-between hover:border-on-surface transition-colors group cursor-pointer">
                         <div>
                             <div class="relative aspect-[4/3] overflow-hidden bg-surface-container-low border-b border-outline-variant p-4 flex items-center justify-center">
                                 @php $imageUrl = $product->getImageUrl(); @endphp
@@ -44,7 +44,7 @@
                                     <svg class="w-12 h-12 text-outline-variant" fill="currentColor" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 16H6c-.55 0-1-.45-1-1V6c0-.55.45-1 1-1h12c.55 0 1 .45 1 1v12c0 .55-.45 1-1 1zm-4.5-9L11 14l-2.5-3L5 17h14l-4.5-7z"/></svg>
                                 @endif
 
-                                <button wire:click.stop="toggleWishlist({{ $product->id }})" type="button" title="Quitar de favoritos" class="absolute top-3 right-3 z-10 h-9 w-9 bg-surface border border-primary text-primary flex items-center justify-center hover:bg-primary hover:text-on-primary transition-colors">
+                                <button wire:click.stop="toggleWishlist({{ $product->id }})" type="button" title="Quitar de favoritos" class="absolute top-2 right-2 sm:top-3 sm:right-3 z-10 h-9 w-9 rounded-lg sm:rounded-none bg-surface border border-primary text-primary flex items-center justify-center hover:bg-primary hover:text-on-primary transition-colors">
                                     <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
                                     </svg>

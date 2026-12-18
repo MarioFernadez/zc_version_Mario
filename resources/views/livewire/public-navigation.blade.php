@@ -3,7 +3,7 @@
         class="bg-surface border-b border-outline-variant sticky top-0 z-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {{-- Single Clean Row: Logo | Search | Compact Actions --}}
-        <div class="flex items-center justify-between py-3.5 gap-4 lg:gap-6">
+        <div class="flex items-center justify-between py-2.5 lg:py-3.5 gap-4 lg:gap-6">
             {{-- Left: Logo --}}
             <a href="{{ route('home') }}" class="flex items-center shrink-0">
                 <img src="{{ asset('logo-fullZC.webp') }}" alt="ZonaCompras" class="h-6 md:h-7 w-auto">
@@ -200,7 +200,7 @@
                 @endauth
 
                 {{-- Hamburger Mobile --}}
-                <button @click="open = !open" aria-label="Abrir menú" class="lg:hidden inline-flex items-center justify-center w-10 h-10 bg-surface text-on-surface border border-outline-variant hover:border-on-surface transition-colors">
+                <button @click="open = !open" aria-label="Abrir menú" class="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path x-show="!open" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
                         <path x-show="open" stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -210,7 +210,7 @@
         </div>
 
         {{-- Mobile Search Bar + Búsquedas Recientes --}}
-        <div class="md:hidden pb-3.5 relative"
+        <div class="md:hidden pb-2.5 relative"
              x-data="{
                 showSuggestions: false,
                 recent: JSON.parse(localStorage.getItem('zc_recent_searches') || '[]'),
