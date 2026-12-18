@@ -78,24 +78,26 @@
         @endif
     </div>
 
-    {{-- Product Detail Modal --}}
+    {{-- Product Detail Modal (Bottom-Sheet en móvil) --}}
     @if($showModal && $selectedProductData)
-    <div class="fixed inset-0 z-[200] overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
-        <div class="flex items-center justify-center min-h-screen p-4 text-center sm:p-0">
+    <div class="fixed inset-0 z-[200] overflow-hidden" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end sm:items-center justify-center min-h-screen p-0 sm:p-4 text-center">
             <div class="fixed inset-0 bg-inverse-surface/60 backdrop-blur-sm transition-opacity" wire:click="closeModal" aria-hidden="true"></div>
-            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-            <div class="inline-block align-bottom bg-surface rounded-none text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full border border-on-surface relative">
-                <div class="absolute top-4 right-4 z-50">
-                    <button wire:click="closeModal" class="h-10 w-10 bg-surface hover:bg-on-surface text-on-surface hover:text-surface border border-outline-variant hover:border-on-surface rounded-none flex items-center justify-center transition-colors">
-                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            <div class="w-full sm:max-w-3xl bg-surface rounded-t-2xl sm:rounded-none text-left overflow-hidden shadow-2xl transform transition-all border-t sm:border border-outline-variant sm:border-on-surface relative z-10 max-h-[88vh] sm:max-h-[90vh] flex flex-col">
+                <div class="sm:hidden pt-2.5 pb-1 flex justify-center bg-surface-container-low shrink-0" wire:click="closeModal">
+                    <span class="w-10 h-1 rounded-full bg-outline-variant"></span>
+                </div>
+                <div class="absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-50">
+                    <button wire:click="closeModal" aria-label="Cerrar" class="h-9 w-9 sm:h-10 sm:w-10 bg-surface/95 hover:bg-on-surface text-on-surface hover:text-surface border border-outline-variant hover:border-on-surface rounded-full sm:rounded-none flex items-center justify-center shadow-sm sm:shadow-none transition-colors">
+                        <svg class="h-4 w-4 sm:h-5 sm:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
                     </button>
                 </div>
 
-                <div class="flex flex-col md:flex-row h-full max-h-[90vh] overflow-y-auto md:overflow-hidden">
-                    <div class="w-full md:w-[45%] bg-surface-container-low flex flex-col items-center justify-center p-6 md:p-8 relative">
+                <div class="flex flex-col md:flex-row flex-1 overflow-y-auto md:overflow-hidden">
+                    <div class="w-full md:w-[45%] bg-surface-container-low flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 relative shrink-0">
                         @if(!empty($selectedProductData['images']))
                             <div x-data="{ slide: 0, total: {{ count($selectedProductData['images']) }} }" class="w-full h-full flex flex-col items-center">
-                                <div class="relative w-full aspect-square flex items-center justify-center bg-surface border border-outline-variant p-4">
+                                <div class="relative w-full max-h-[220px] sm:max-h-none aspect-[4/3] sm:aspect-square flex items-center justify-center bg-surface rounded-xl sm:rounded-none border border-outline-variant p-3 sm:p-4">
                                     @foreach($selectedProductData['images'] as $idx => $img)
                                         <img x-show="slide === {{ $idx }}" src="{{ $img }}" alt="{{ $selectedProductData['name'] }}" class="max-w-full max-h-full object-contain">
                                     @endforeach
@@ -120,7 +122,7 @@
                                 Gs. {{ number_format($selectedProductData['price'], 0, ',', '.') }}
                             </div>
 
-                            <div class="flex items-center justify-between p-3.5 bg-surface-container-low border border-outline-variant mb-6">
+                            <div class="flex items-center justify-between p-3.5 bg-surface-container-low border border-outline-variant rounded-xl sm:rounded-none mb-6">
                                 <div>
                                     <p class="font-mono text-[10px] uppercase tracking-wider text-outline">Tienda</p>
                                     <a href="{{ route('stores.public', $selectedProductData['store_slug']) }}" class="font-title text-sm font-semibold text-on-surface hover:text-primary">{{ $selectedProductData['store_name'] }}</a>
@@ -129,11 +131,11 @@
                             </div>
                         </div>
 
-                        <div class="mt-auto pt-4 border-t border-outline-variant flex items-center gap-3">
-                            <a href="https://wa.me/{{ $selectedProductData['whatsapp'] }}?text={{ urlencode('¡Hola! Vi su ' . $selectedProductData['name'] . ' en mis favoritos.') }}" target="_blank" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 bg-secondary hover:bg-on-secondary-container text-on-secondary rounded-none font-label text-xs font-semibold uppercase tracking-wider transition-colors">
+                        <div style="padding-bottom: max(0px, env(safe-area-inset-bottom, 0px));" class="mt-auto pt-4 border-t border-outline-variant flex items-center gap-2.5 sm:gap-3 bg-surface sticky bottom-0">
+                            <a href="https://wa.me/{{ $selectedProductData['whatsapp'] }}?text={{ urlencode('¡Hola! Vi su ' . $selectedProductData['name'] . ' en mis favoritos.') }}" target="_blank" class="flex-1 inline-flex items-center justify-center gap-2 px-5 py-3 bg-secondary hover:bg-on-secondary-container text-on-secondary rounded-xl sm:rounded-none font-label text-xs font-semibold uppercase tracking-wider transition-colors">
                                 Consultar por WhatsApp
                             </a>
-                            <button wire:click="toggleWishlist({{ $selectedProductData['id'] }})" type="button" class="w-11 h-11 bg-primary text-on-primary border border-primary flex items-center justify-center">
+                            <button wire:click="toggleWishlist({{ $selectedProductData['id'] }})" type="button" class="w-11 h-11 rounded-xl sm:rounded-none bg-primary text-on-primary border border-primary flex items-center justify-center shrink-0">
                                 <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" /></svg>
                             </button>
                         </div>

@@ -1,66 +1,200 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# ZonaCompras — README Técnico
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Plataforma web, API REST y aplicación móvil Android para **directorio comercial y comparador de precios en tiempo real** (Encarnación / Itapúa, Paraguay), operando en **Guaraníes (PYG, sin decimales)**.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 1. Stack Tecnológico y Requisitos del Entorno
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Backend & Web
+- **PHP:** `>= 8.1` (recomendado `8.3`) con extensiones `pdo_mysql` / `pdo_pgsql`, `mbstring`, `openssl`, `gd`, `fileinfo`, `xml`, `curl`, `zip`.
+- **Framework:** Laravel `10.x` + Livewire `3.x` + Jetstream `4.x` + Sanctum `3.x`.
+- **Base de datos:** MySQL `8.0+` o PostgreSQL `14+` (consultas y migraciones compatibles con ambos motores).
+- **Frontend:** Tailwind CSS + Alpine.js + Vite `5.x` (`Node.js >= 18` y `npm >= 9`).
+- **Servidor web recomendado:** Nginx + PHP-FPM (Linux / aaPanel / Contabo VPS).
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### App Móvil Android (`zonacompras-app/`)
+- **Contenedor:** Capacitor `7.x` (Android 16 / `compileSdkVersion = 36`, `targetSdkVersion = 36`, `minSdkVersion = 24`).
+- **Compilación local:** JDK `17` + Android SDK (Platform 36 + Build-Tools 36.0.0).
 
-## Learning Laravel
+---
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## 2. Instalación desde Cero (Entorno Local o VPS)
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+```bash
+# 1. Clonar el repositorio
+git clone https://github.com/MarioFernadez/zc_version_Mario.git zonacompras
+cd zonacompras
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+# 2. Instalar dependencias de PHP y Node
+composer install --optimize-autoloader
+npm install
 
-## Laravel Sponsors
+# 3. Configurar archivo de entorno
+cp .env.example .env
+php artisan key:generate
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+# 4. Editar .env con los datos de tu base de datos y dominio (ver sección 3)
 
-### Premium Partners
+# 5. Ejecutar migraciones y datos base
+php artisan migrate --force
+php artisan db:seed --class=StoreMetaDataSeeder --force
+php artisan db:seed --class=PlanSeeder --force
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+# 6. Enlazar almacenamiento público y publicar assets estáticos de Livewire
+php artisan storage:link
+php artisan livewire:publish --assets
 
-## Contributing
+# 7. Compilar estilos y scripts para producción
+npm run build
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+# 8. Cachear configuración, rutas y vistas (en producción)
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
 
-## Code of Conduct
+### Permisos en VPS Linux (aaPanel / Nginx)
+```bash
+chown -R www:www storage bootstrap/cache public/storage
+chmod -R 775 storage bootstrap/cache
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## 3. Variables de Entorno Clave (`.env`)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```dotenv
+APP_NAME="ZonaCompras"
+APP_ENV=production
+APP_KEY=base64:GENERADO_CON_KEY_GENERATE
+APP_DEBUG=false
+APP_URL=https://zc.soteweb.com
 
-## License
+# Logging con rotación diaria (evita llenar disco en VPS)
+LOG_CHANNEL=daily
+LOG_LEVEL=error
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# Base de datos (mysql o pgsql)
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=zonacompras_prod
+DB_USERNAME=usuario_bd
+DB_PASSWORD=contrasena_segura
+
+# Caché, sesiones y colas
+CACHE_DRIVER=file
+FILESYSTEM_DISK=local
+QUEUE_CONNECTION=sync
+SESSION_DRIVER=database
+SESSION_LIFETIME=43200
+SESSION_SECURE_COOKIE=true
+
+# Seguridad API Móvil / Sanctum / CORS
+SANCTUM_STATEFUL_DOMAINS=zc.soteweb.com
+SANCTUM_EXPIRATION=43200
+SANCTUM_TOKEN_PREFIX=zc_
+CORS_ALLOWED_ORIGINS=https://zc.soteweb.com,capacitor://localhost,ionic://localhost
+```
+
+> [!IMPORTANT]
+> En producción (`zc.soteweb.com`), mantener siempre `APP_DEBUG=false`, `LOG_CHANNEL=daily` y `SESSION_SECURE_COOKIE=true`.
+
+---
+
+## 4. Estructura Principal de Carpetas
+
+```text
+├── app/
+│   ├── Exceptions/Handler.php              # Respuestas JSON uniformes en /api/*
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── AccountDeletionController.php   # Eliminación de cuenta (Google Play)
+│   │   │   ├── AppDownloadController.php       # Página y descarga de APK
+│   │   │   ├── LegalController.php             # /privacidad y /eliminar-cuenta
+│   │   │   ├── SubscriptionProofController.php # Comprobantes privados (anti-IDOR)
+│   │   │   ├── Admin/UploadController.php      # Subida segura con validación binaria
+│   │   │   └── Api/
+│   │   │       ├── StoreSyncController.php     # Sincronización POS vía X-API-TOKEN
+│   │   │       └── V1/                         # AuthController, DeviceTokenController, BaseApiController
+│   │   └── Middleware/                         # IsAdmin, TrustProxies
+│   ├── Livewire/
+│   │   ├── Home.php, PublicStoreList.php, PublicStoreView.php, ProductComparison.php, WishlistPage.php
+│   │   ├── StoreManager/                       # StoreList, StoreEditor, SubscriptionSettings
+│   │   └── Admin/                              # StoreManager, SubscriptionManager, CarouselManager, SettingsManager...
+│   ├── Models/                                 # Store (scopeActive), Product, StoreContact (whatsapp_clean), Wishlist, DeviceToken...
+│   └── Services/
+│       ├── ProductSyncService.php              # Sincronización transaccional sin duplicados
+│       └── WishlistService.php                 # Favoritos híbridos (BD autenticado / sesión invitado)
+├── database/
+│   ├── migrations/                             # Esquema + índices compuestos MySQL/PostgreSQL
+│   └── seeders/                                # StoreMetaDataSeeder, PlanSeeder, PruebaDemoSeeder, MuestraTiendasSeeder
+├── resources/views/
+│   ├── errors/                                 # Vistas autónomas 403, 404, 500, 503
+│   ├── legal/                                  # privacy.blade.php, account-deletion.blade.php
+│   ├── livewire/                               # Vistas públicas, panel de tiendas y admin
+│   └── components/                             # mobile-bottom-nav, app-install-banner, toast-notifications
+├── routes/
+│   ├── web.php                                 # Rutas públicas (español) y backoffice (inglés)
+│   └── api.php                                 # Endpoints versionados bajo /api/v1/*
+├── tests/Feature/DestructiveSecurityTest.php   # Suite automatizada de 12 pruebas de seguridad/QA
+└── zonacompras-app/                            # Proyecto contenedor Capacitor Android (API 36)
+```
+
+---
+
+## 5. Endpoints API v1 (`/api/v1`)
+
+| Método | Ruta | Autenticación | Propósito |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/v1/health` | Pública | Healthcheck para monitoreo externo (UptimeRobot). |
+| `POST` | `/api/v1/auth/register` | Pública (`throttle:10,1`) | Registro de usuario y emisión de Bearer Token. |
+| `POST` | `/api/v1/auth/login` | Pública (`throttle:10,1`) | Inicio de sesión móvil con Sanctum. |
+| `POST` | `/api/v1/auth/forgot-password` | Pública (`throttle:10,1`) | Solicitud de recuperación de contraseña. |
+| `POST` | `/api/v1/auth/reset-password` | Pública (`throttle:10,1`) | Restablecimiento de contraseña. |
+| `GET` | `/api/v1/auth/me` | `Bearer Token` | Perfil del usuario autenticado. |
+| `POST` | `/api/v1/auth/logout` | `Bearer Token` | Revoca el token del dispositivo actual. |
+| `POST` | `/api/v1/auth/logout-all` | `Bearer Token` | Cierra sesión en todos los dispositivos. |
+| `POST` / `DELETE` | `/api/v1/devices/fcm-token` | `Bearer Token` | Registro/baja de token Push (FCM). |
+| `POST` | `/api/v1/sync/catalog` | Header `X-API-TOKEN` | Sincronización masiva de catálogo/stock desde POS. |
+
+---
+
+## 6. Comandos Principales de Operación y Despliegue
+
+### Despliegue seguro en producción
+```bash
+php artisan down --retry=60
+git pull origin main
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build
+php artisan migrate --force
+php artisan optimize:clear
+php artisan config:cache && php artisan route:cache && php artisan view:cache
+php artisan up
+```
+
+### Pruebas automatizadas (QA y Seguridad)
+```bash
+# Ejecutar suite destructiva y de seguridad (SQLite en memoria, no altera tu BD)
+php artisan test --filter=DestructiveSecurityTest
+```
+
+### Compilar App Android (Capacitor)
+```bash
+cd zonacompras-app
+# 1. Verificar server.url en capacitor.config.ts (https://zc.soteweb.com para producción)
+npx cap sync android
+cd android
+# APK de prueba:
+./gradlew :app:assembleDebug --no-daemon
+# AAB firmado para Google Play Console:
+./gradlew :app:bundleRelease --no-daemon
+```
+
+### Datos de demostración (solo entorno de pruebas)
+```bash
+# Cargar 5 tiendas de muestra (Ropa, Instrumentos, Celulares, Hogar, Deportes)
+php artisan db:seed --class=MuestraTiendasSeeder --force
+```

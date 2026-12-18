@@ -360,17 +360,18 @@ class PruebaDemoSeeder extends Seeder
         $svg = <<<SVG
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
   <defs>
-    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="{$bgColor}"/>
-      <stop offset="100%" stop-color="#09090b"/>
+    <linearGradient id="studio" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
     </linearGradient>
   </defs>
-  <rect width="800" height="800" fill="url(#g)"/>
-  <rect x="48" y="48" width="704" height="704" fill="none" stroke="{$accentColor}" stroke-width="4" stroke-opacity="0.6"/>
-  <rect x="310" y="220" width="180" height="12" fill="{$accentColor}"/>
-  <text x="400" y="395" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="64" font-weight="700" text-anchor="middle" letter-spacing="3">{$safeTitle}</text>
-  <text x="400" y="465" fill="#d4d4d8" font-family="Arial, Helvetica, sans-serif" font-size="28" font-weight="500" text-anchor="middle" letter-spacing="2">{$safeSub}</text>
-  <text x="400" y="680" fill="{$accentColor}" font-family="monospace" font-size="22" font-weight="700" text-anchor="middle" letter-spacing="4">ZONACOMPRAS · PARAGUAY</text>
+  <rect width="800" height="800" fill="url(#studio)"/>
+  <circle cx="400" cy="270" r="165" fill="{$accentColor}" fill-opacity="0.09"/>
+  <rect x="330" y="160" width="140" height="220" rx="22" fill="#ffffff" stroke="{$accentColor}" stroke-width="10"/>
+  <circle cx="400" cy="348" r="8" fill="{$accentColor}"/>
+  <text x="400" y="515" fill="#0f172a" font-family="Arial, Helvetica, sans-serif" font-size="48" font-weight="700" text-anchor="middle" letter-spacing="1.5">{$safeTitle}</text>
+  <text x="400" y="570" fill="#64748b" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="600" text-anchor="middle" letter-spacing="1.5">{$safeSub}</text>
+  <rect x="340" y="620" width="120" height="6" rx="3" fill="{$accentColor}" fill-opacity="0.75"/>
 </svg>
 SVG;
 

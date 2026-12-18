@@ -250,11 +250,31 @@ class MuestraTiendasSeeder extends Seeder
             }
         }
 
+        // Corregir automáticamente erratas comunes de categoría en productos de prueba (ej. "Comestico" -> "Cosmético")
+        Product::whereIn('category', ['Comestico', 'COMESTICO', 'comestico'])->update(['category' => 'Cosmético']);
+        MasterProduct::whereIn('category', ['Comestico', 'COMESTICO', 'comestico'])->update(['category' => 'Cosmético']);
+        foreach (Store::whereNotNull('price_list_csv_path')->get() as $csvStore) {
+            if (Storage::disk('public')->exists($csvStore->price_list_csv_path)) {
+                $rawCsv = Storage::disk('public')->get($csvStore->price_list_csv_path);
+                $fixedCsv = str_ireplace(';Comestico;', ';Cosmético;', str_ireplace(',Comestico,', ',Cosmético,', $rawCsv));
+                if ($fixedCsv !== $rawCsv) {
+                    Storage::disk('public')->put($csvStore->price_list_csv_path, $fixedCsv);
+                }
+            }
+        }
+
+        // Actualizar también imágenes SVG oscuras previas de demo-products/ al nuevo estilo luminoso de estudio
+        foreach (MasterProduct::where('image_path', 'like', 'demo-products/%.svg')->get() as $existingMaster) {
+            $shortTitle = mb_strtoupper(Str::limit($existingMaster->name, 16, ''));
+            $sub = trim(($existingMaster->brand ? $existingMaster->brand . ' · ' : '') . ($existingMaster->category ?: 'General'));
+            $this->createSvgImage($existingMaster->image_path, $shortTitle, $sub, '#f8fafc', '#dc2626');
+        }
+
         Cache::forget('home_product_categories');
         Cache::forget('home_global_stats');
 
         if ($this->command) {
-            $this->command->info("5 tiendas de muestra creadas con {$totalProducts} productos y sus imágenes.");
+            $this->command->info("5 tiendas de muestra creadas/actualizadas con {$totalProducts} productos e ilustraciones limpias de estudio.");
         }
     }
 
@@ -267,21 +287,40 @@ class MuestraTiendasSeeder extends Seeder
     ): string {
         $safeTitle = htmlspecialchars($title, ENT_XML1, 'UTF-8');
         $safeSub = htmlspecialchars($subtitle, ENT_XML1, 'UTF-8');
+        $lower = mb_strtolower($title . ' ' . $subtitle);
+
+        // Ícono vectorial minimalista (línea limpia editorial, sin emojis) según rubro
+        $iconMarkup = match (true) {
+            str_contains($lower, 'celul') || str_contains($lower, 'iphone') || str_contains($lower, 'note') || str_contains($lower, 'edge') || str_contains($lower, 'galaxy') =>
+                '<rect x="330" y="140" width="140" height="240" rx="22" fill="#ffffff" stroke="' . $accentColor . '" stroke-width="10"/><line x1="382" y1="168" x2="418" y2="168" stroke="#94a3b8" stroke-width="8" stroke-linecap="round"/><circle cx="400" cy="348" r="8" fill="' . $accentColor . '"/>',
+            str_contains($lower, 'instrum') || str_contains($lower, 'yamaha') || str_contains($lower, 'casio') || str_contains($lower, 'amp') || str_contains($lower, 'audio') || str_contains($lower, 'jbl') || str_contains($lower, 'mic') =>
+                '<circle cx="400" cy="260" r="95" fill="#ffffff" stroke="' . $accentColor . '" stroke-width="10"/><circle cx="400" cy="260" r="36" fill="none" stroke="#0f172a" stroke-width="8"/><line x1="400" y1="165" x2="400" y2="135" stroke="' . $accentColor . '" stroke-width="10" stroke-linecap="round"/>',
+            str_contains($lower, 'ropa') || str_contains($lower, 'oversize') || str_contains($lower, 'denim') || str_contains($lower, 'bomber') || str_contains($lower, 'calzad') || str_contains($lower, 'running') =>
+                '<path d="M325 180 L365 155 L435 155 L475 180 L505 230 L465 255 L450 225 L450 365 L350 365 L350 225 L335 255 L295 230 Z" fill="#ffffff" stroke="' . $accentColor . '" stroke-width="10" stroke-linejoin="round"/>',
+            str_contains($lower, 'hogar') || str_contains($lower, 'split') || str_contains($lower, 'fryer') || str_contains($lower, 'express') || str_contains($lower, 'licuadora') =>
+                '<rect x="305" y="165" width="190" height="190" rx="26" fill="#ffffff" stroke="' . $accentColor . '" stroke-width="10"/><circle cx="400" cy="265" r="46" fill="none" stroke="#0f172a" stroke-width="8"/><circle cx="456" cy="200" r="8" fill="' . $accentColor . '"/>',
+            str_contains($lower, 'deport') || str_contains($lower, 'mtb') || str_contains($lower, '10kg') || str_contains($lower, 'futbol') || str_contains($lower, 'mochila') =>
+                '<circle cx="400" cy="260" r="96" fill="#ffffff" stroke="' . $accentColor . '" stroke-width="10"/><path d="M332 260 H468 M400 192 V328" stroke="#0f172a" stroke-width="8" stroke-linecap="round"/>',
+            str_contains($lower, 'perfum') || str_contains($lower, 'cosm') || str_contains($lower, 'sauvage') =>
+                '<rect x="335" y="200" width="130" height="165" rx="20" fill="#ffffff" stroke="' . $accentColor . '" stroke-width="10"/><rect x="375" y="155" width="50" height="45" rx="6" fill="none" stroke="#0f172a" stroke-width="8"/><line x1="360" y1="155" x2="440" y2="155" stroke="' . $accentColor . '" stroke-width="10" stroke-linecap="round"/>',
+            default =>
+                '<rect x="310" y="175" width="180" height="160" rx="20" fill="#ffffff" stroke="' . $accentColor . '" stroke-width="10"/><path d="M355 245 L390 280 L450 220" fill="none" stroke="#0f172a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>',
+        };
 
         $svg = <<<SVG
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800">
   <defs>
-    <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="{$bgColor}"/>
-      <stop offset="100%" stop-color="#09090b"/>
+    <linearGradient id="studio" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f1f5f9"/>
     </linearGradient>
   </defs>
-  <rect width="800" height="800" fill="url(#g)"/>
-  <rect x="48" y="48" width="704" height="704" fill="none" stroke="{$accentColor}" stroke-width="4" stroke-opacity="0.65"/>
-  <rect x="310" y="220" width="180" height="12" fill="{$accentColor}"/>
-  <text x="400" y="395" fill="#ffffff" font-family="Arial, Helvetica, sans-serif" font-size="60" font-weight="700" text-anchor="middle" letter-spacing="3">{$safeTitle}</text>
-  <text x="400" y="465" fill="#d4d4d8" font-family="Arial, Helvetica, sans-serif" font-size="26" font-weight="500" text-anchor="middle" letter-spacing="2">{$safeSub}</text>
-  <text x="400" y="680" fill="{$accentColor}" font-family="monospace" font-size="22" font-weight="700" text-anchor="middle" letter-spacing="4">ZONACOMPRAS · PARAGUAY</text>
+  <rect width="800" height="800" fill="url(#studio)"/>
+  <circle cx="400" cy="260" r="175" fill="{$accentColor}" fill-opacity="0.09"/>
+  {$iconMarkup}
+  <text x="400" y="520" fill="#0f172a" font-family="Arial, Helvetica, sans-serif" font-size="46" font-weight="700" text-anchor="middle" letter-spacing="1.5">{$safeTitle}</text>
+  <text x="400" y="575" fill="#64748b" font-family="Arial, Helvetica, sans-serif" font-size="25" font-weight="600" text-anchor="middle" letter-spacing="1.5">{$safeSub}</text>
+  <rect x="340" y="625" width="120" height="6" rx="3" fill="{$accentColor}" fill-opacity="0.75"/>
 </svg>
 SVG;
 
